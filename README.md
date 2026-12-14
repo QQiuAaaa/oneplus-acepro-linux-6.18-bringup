@@ -1,8 +1,23 @@
-# OnePlus Ace Pro (`PLK110` / `cape` / `ovaltine_21841`) — Linux 6.18.39 ACK + Android 17 Bring-Up Archive
+# OnePlus Ace Pro (`PLK110` / `cape` / `ovaltine_21841`) — Linux 6.18.39 ACK + Android 17 Bring-Up & Kernel Modules
 
-> 本仓库归档了一加 Ace Pro（骁龙 8+ Gen 1 / SM8475 / `cape` / PCB `ovaltine_21841`）从 **Linux 5.10 原厂内核跨代升级至 Linux 6.18.39 ACK + Android 17** 的全部源码补丁、设备树（DTS）、外置模块移植脚本（KGSL 硬件调频、Haptics 线性马达、AudioReach + TFA9874 音频栈）、以及基于 **Recovery 热插拔 `insmod`** 的免重启调试工作流。
+> **配套标准 ACK 6.18 内核主仓库**：[`ColorArchive/android_kernel_common_6.18_cape`](https://github.com/ColorArchive/android_kernel_common_6.18_cape)（分支 `main`，commit `9707e3d4f008`）
+>
+> 本仓库是配套上述标准 ACK 6.18 内核树的**外置内核模块、设备树增量补丁、DLKM 打包与 Recovery 热插拔调试工具仓**，归档了一加 Ace Pro（骁龙 8+ Gen 1 / SM8475 / `cape` / PCB `ovaltine_21841`）从 **Linux 5.10 原厂内核跨代升级至 Linux 6.18.39 ACK + Android 17** 的全部外置模块移植（KGSL 硬件调频、Haptics 线性马达、AudioReach + TFA9874 音频栈）、增量补丁与验证脚本。
 >
 > **状态说明**：因机主已更换 iPhone 15 Pro Max，本项目正式封存归档，供后续 SM8475 / SM8450 主线化及高版本 ACK 移植开发者参考复用。
+
+## 与 ACK 6.18 内核仓的配合方式
+
+```bash
+# 1. 拉取配套的标准 ACK 6.18 for cape 内核主仓库
+git clone -b main https://github.com/ColorArchive/android_kernel_common_6.18_cape.git /var/tmp/android17-6.18
+
+# 2. 拉取本外置模块与工具仓库
+git clone https://github.com/Shuaige77791/oneplus-acepro-linux-6.18-bringup.git
+```
+
+- `modules/kgsl-6.18/`、`modules/haptics-6.18/`、`modules/audio-6.18/` 中的构建脚本默认指向 `/var/tmp/android17-6.18`（`O=out-gki`），即 [`ColorArchive/android_kernel_common_6.18_cape`](https://github.com/ColorArchive/android_kernel_common_6.18_cape)。
+- `kernel-patches/` 保存了相对 ACK 6.18 基线 `04b584496c29` 的完整 `git diff`、DTS 与配置片段备份，便于对照审计或独立打补丁。
 
 ---
 

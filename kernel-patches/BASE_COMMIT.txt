@@ -1,3 +1,5 @@
-Kernel tree: android17-6.18 (Linux 6.18.39 ACK)
-Base HEAD: 04b584496c298e636f429dbcda94f4d338a61e2c
-Subject:   FROMGIT: platform/chrome: cros_ec_ishtp: report EC_HOST_EVENT_PANIC to userspace
+Target ACK 6.18 Kernel Repository: https://github.com/ColorArchive/android_kernel_common_6.18_cape
+Target Branch: main
+Target Commit: 9707e3d4f008e0d469b4e67765fc61e33db651e0
+Upstream ACK Base: 04b584496c29 ("FROMGIT: platform/chrome: cros_ec_ishtp: report EC_HOST_EVENT_PANIC to userspace")
+Local Build Path: /var/tmp/android17-6.18 (O=out-gki)
