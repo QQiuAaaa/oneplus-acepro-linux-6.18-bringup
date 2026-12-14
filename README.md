@@ -1,6 +1,6 @@
 # OnePlus Ace Pro (`PLK110` / `cape` / `ovaltine_21841`) — Linux 6.18.39 ACK + Android 17 Bring-Up & Kernel Modules
 
-> **配套标准 ACK 6.18 内核主仓库**：[`ColorArchive/android_kernel_common_6.18_cape`](https://github.com/ColorArchive/android_kernel_common_6.18_cape)（分支 `main`，commit `9707e3d4f008`）
+> **配套标准 ACK 6.18 内核主仓库**：[`ColorArchive/android_kernel_common_6.18_cape`](https://github.com/ColorArchive/android_kernel_common_6.18_cape)（分支 `main`，已同步至最新 commit `2cacdafc53bc`）
 >
 > 本仓库是配套上述标准 ACK 6.18 内核树的**外置内核模块、设备树增量补丁、DLKM 打包与 Recovery 热插拔调试工具仓**，归档了一加 Ace Pro（骁龙 8+ Gen 1 / SM8475 / `cape` / PCB `ovaltine_21841`）从 **Linux 5.10 原厂内核跨代升级至 Linux 6.18.39 ACK + Android 17** 的全部外置模块移植（KGSL 硬件调频、Haptics 线性马达、AudioReach + TFA9874 音频栈）、增量补丁与验证脚本。
 >
