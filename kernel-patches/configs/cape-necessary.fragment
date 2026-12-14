@@ -1,0 +1,99 @@
+# PLK110 (OnePlus Ace Pro / SM8450 / Cape) — NECESSARY modules only.
+#
+# Rule: every driver is built as a module from this very tree, so vermagic and CRC match the Image
+# by construction (no vermagic patching).  Only functionality needed for a bootable device is listed;
+# the full 10k-module allmodconfig surface is deliberately NOT built.
+#
+# kconfig drops a symbol whose parent is off, so parents come first.
+
+# =====================================================================
+# TIER 0 — generic parents (must come first, otherwise children vanish)
+# =====================================================================
+CONFIG_COMMON_CLK_QCOM=y
+CONFIG_PINCTRL_MSM=y
+CONFIG_ARM_SMMU=y
+CONFIG_ARM_SMMU_QCOM=y
+CONFIG_QCOM_GPI_DMA=m
+CONFIG_RESET_QCOM_AOSS=m
+CONFIG_QCOM_AOSS_QMP=y
+CONFIG_QCOM_COMMAND_DB=y
+CONFIG_QCOM_SMEM=y
+CONFIG_QCOM_RPMH=y
+CONFIG_QCOM_RPMHPD=m
+CONFIG_QCOM_LLCC=m
+CONFIG_QRTR=m
+CONFIG_QRTR_SMD=m
+CONFIG_NVMEM_QCOM_QFPROM=m
+CONFIG_QCOM_PD_MAPPER=m
+CONFIG_QCOM_TSENS=m
+CONFIG_QCOM_APCS_IPC=m
+CONFIG_INTERCONNECT_QCOM_RPMH=m
+
+# =====================================================================
+# TIER 1 — boot critical: clocks, pinctrl, interconnect, PMIC, storage, IPC
+# =====================================================================
+CONFIG_SM_GCC_8450=m
+CONFIG_SM_DISPCC_8450=m
+CONFIG_SM_GPUCC_8450=m
+CONFIG_PINCTRL_SM8450=m
+CONFIG_INTERCONNECT_QCOM_SM8450=m
+
+# PMIC bus + regulators (without these nothing powers up)
+CONFIG_SPMI=y
+CONFIG_SPMI_MSM_PMIC_ARB=m
+CONFIG_REGULATOR=y
+CONFIG_REGULATOR_QCOM_RPMH=m
+CONFIG_REGULATOR_QCOM_SPMI=m
+CONFIG_MFD_SPMI_PMIC=m
+CONFIG_QCOM_SPMI_TEMP_ALARM=m
+
+# storage
+CONFIG_SCSI_UFS_QCOM=m
+CONFIG_PHY_QCOM_QMP=m
+CONFIG_PHY_QCOM_QMP_UFS=m
+CONFIG_QCOM_ICE=m
+
+# inter-processor IPC: rpmh talks to the RPM, glink/rpmsg to the ADSP
+CONFIG_QCOM_GLINK=m
+CONFIG_QCOM_GLINK_SMEM=m
+CONFIG_QCOM_SMD_RPM=y
+CONFIG_RPMSG=m
+CONFIG_QCOM_RPROC_COMMON=m
+CONFIG_QCOM_Q6V5_COMMON=m
+CONFIG_QCOM_Q6V5_PAS=m
+CONFIG_QCOM_SMP2P=m
+CONFIG_QCOM_SMSM=m
+CONFIG_QCOM_SYSMON=m
+CONFIG_QCOM_IPCC=m
+
+# serial buses used by the board (UART console + I2C/SPI peripherals)
+CONFIG_I2C_QCOM_GENI=m
+CONFIG_SPI_QCOM_GENI=m
+CONFIG_SPI_QCOM_QSPI=m
+
+# CPU frequency / power
+CONFIG_ARM_QCOM_CPUFREQ_HW=m
+CONFIG_QCOM_CPR=m
+
+# =====================================================================
+# TIER 2 — display (needed for anything visible on screen)
+# =====================================================================
+CONFIG_DRM_MSM=m
+CONFIG_DRM_PANEL_RAYDIUM_RM692E5=m
+CONFIG_BACKLIGHT_CLASS_DEVICE=y
+
+# =====================================================================
+# TIER 3 — USB / Type-C (fastboot, adb, charger detection)
+# =====================================================================
+CONFIG_TYPEC=y
+CONFIG_TYPEC_UCSI=y
+CONFIG_EXTCON=y
+CONFIG_USB_DWC3=m
+CONFIG_PHY_QCOM_QMP_USB=m
+CONFIG_PHY_QCOM_QMP_COMBO=m
+
+# =====================================================================
+# Deliberately NOT enabled (not needed for bring-up):
+#   CAMCC / VIDEOCC clocks, camera, audio, wifi/bt, fingerprint, sensors
+#   and the whole allmodconfig test surface (kunit, reloc-test, gunyah, ...)
+# =====================================================================

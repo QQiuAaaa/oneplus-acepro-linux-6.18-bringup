@@ -1,0 +1,88 @@
+// SPDX-License-Identifier: BSD-3-Clause
+/ {
+	wcn6855-pmu {
+		compatible = "qcom,wcn6855-pmu";
+		pinctrl-names = "default";
+		pinctrl-0 = <&cape_bt_en &cape_wlan_en &cape_wcn_xo_clk>;
+		wlan-enable-gpios = <&tlmm 80 GPIO_ACTIVE_HIGH>;
+		bt-enable-gpios = <&tlmm 81 GPIO_ACTIVE_HIGH>;
+		swctrl-gpios = <&tlmm 82 GPIO_ACTIVE_HIGH>;
+		xo-clk-gpios = <&tlmm 204 GPIO_ACTIVE_HIGH>;
+		vddio-supply = <&vreg_s10b_1p8>;
+		vddaon-supply = <&vreg_s11b_0p95>;
+		vddpmu-supply = <&vreg_s12b_1p25>;
+		vddpmumx-supply = <&vreg_s2e_0p85>;
+		vddpmucx-supply = <&vreg_s11b_0p95>;
+		vddrfa0p95-supply = <&vreg_s11b_0p95>;
+		vddrfa1p3-supply = <&vreg_s12b_1p25>;
+		vddrfa1p9-supply = <&vreg_s1c_1p86>;
+		vddpcie1p3-supply = <&vreg_s12b_1p25>;
+		vddpcie1p9-supply = <&vreg_s1c_1p86>;
+		regulators {
+			cape_wcn_rfacmn: ldo0 { regulator-name = "cape_wcn_rfacmn"; };
+			cape_wcn_aon: ldo1 { regulator-name = "cape_wcn_aon"; };
+			cape_wcn_wlcx: ldo2 { regulator-name = "cape_wcn_wlcx"; };
+			cape_wcn_wlmx: ldo3 { regulator-name = "cape_wcn_wlmx"; };
+			cape_wcn_btcmx: ldo4 { regulator-name = "cape_wcn_btcmx"; };
+			cape_wcn_pcie18: ldo5 { regulator-name = "cape_wcn_pcie18"; };
+			cape_wcn_pcie09: ldo6 { regulator-name = "cape_wcn_pcie09"; };
+			cape_wcn_rfa08: ldo7 { regulator-name = "cape_wcn_rfa08"; };
+			cape_wcn_rfa12: ldo8 { regulator-name = "cape_wcn_rfa12"; };
+			cape_wcn_rfa17: ldo9 { regulator-name = "cape_wcn_rfa17"; };
+		};
+	};
+};
+
+&pcieport0 {
+	wifi@0 {
+		compatible = "pci17cb,1103";
+		reg = <0x10000 0 0 0 0>;
+		vddrfacmn-supply = <&cape_wcn_rfacmn>;
+		vddaon-supply = <&cape_wcn_aon>;
+		vddwlcx-supply = <&cape_wcn_wlcx>;
+		vddwlmx-supply = <&cape_wcn_wlmx>;
+		vddpcie1p8-supply = <&cape_wcn_pcie18>;
+		vddpcie0p9-supply = <&cape_wcn_pcie09>;
+		vddrfa0p8-supply = <&cape_wcn_rfa08>;
+		vddrfa1p2-supply = <&cape_wcn_rfa12>;
+		vddrfa1p8-supply = <&cape_wcn_rfa17>;
+	};
+};
+
+&uart20 {
+	status = "okay";
+	bluetooth {
+		compatible = "qcom,wcn6855-bt";
+		swctrl-gpios = <&tlmm 82 GPIO_ACTIVE_HIGH>;
+		vddrfacmn-supply = <&cape_wcn_rfacmn>;
+		vddaon-supply = <&cape_wcn_aon>;
+		vddwlcx-supply = <&cape_wcn_wlcx>;
+		vddwlmx-supply = <&cape_wcn_wlmx>;
+		vddbtcmx-supply = <&cape_wcn_btcmx>;
+		vddrfa0p8-supply = <&cape_wcn_rfa08>;
+		vddrfa1p2-supply = <&cape_wcn_rfa12>;
+		vddrfa1p8-supply = <&cape_wcn_rfa17>;
+	};
+};
+
+&tlmm {
+	cape_bt_en: cape-bt-en-state {
+		pins = "gpio81";
+		function = "gpio";
+		drive-strength = <16>;
+		output-low;
+		bias-pull-down;
+	};
+	cape_wlan_en: cape-wlan-en-state {
+		pins = "gpio80";
+		function = "gpio";
+		drive-strength = <16>;
+		bias-pull-down;
+	};
+	cape_wcn_xo_clk: cape-wcn-xo-clk-state {
+		pins = "gpio204";
+		function = "gpio";
+		drive-strength = <2>;
+		bias-disable;
+	};
+};

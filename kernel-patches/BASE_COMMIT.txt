@@ -1,0 +1,3 @@
+Kernel tree: android17-6.18 (Linux 6.18.39 ACK)
+Base HEAD: 04b584496c298e636f429dbcda94f4d338a61e2c
+Subject:   FROMGIT: platform/chrome: cros_ec_ishtp: report EC_HOST_EVENT_PANIC to userspace

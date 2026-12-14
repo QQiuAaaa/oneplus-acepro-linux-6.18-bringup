@@ -1,0 +1,19 @@
+# Binary & build artifacts (never commit)
+*.img
+*.ko
+*.o
+*.a
+*.cmd
+*.mod
+*.mod.c
+*.order
+*.symvers
+*.dtb
+*.dtbo
+*.zip
+*.tar
+*.gz
+*.log
+__pycache__/
+.DS_Store
+Thumbs.db

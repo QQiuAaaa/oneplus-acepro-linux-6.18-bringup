@@ -1,0 +1,15 @@
+// SPDX-License-Identifier: BSD-3-Clause
+/*
+ * OnePlus Ace Pro (PLK110 / cape) - fbprintk variant (matches 6.6 behavior).
+ * Keeps MDSS & DISPCC disabled so ABL's continuous splash at 0xb8000000 stays
+ * scanned out for op66_fbprintk kernel log output & clean Recovery/Android boot.
+ */
+#include "sm8450-cape.dts"
+
+&mdss {
+	status = "disabled";
+};
+
+&dispcc {
+	status = "disabled";
+};

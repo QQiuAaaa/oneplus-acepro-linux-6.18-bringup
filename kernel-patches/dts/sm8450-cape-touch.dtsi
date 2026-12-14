@@ -1,0 +1,101 @@
+// SPDX-License-Identifier: BSD-3-Clause
+&apps_rsc {
+	regulators-2 {
+		vreg_l4h_1p8: ldo4 {
+			regulator-name = "vreg_l4h_1p8";
+			regulator-min-microvolt = <1800000>;
+			regulator-max-microvolt = <1808000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+	};
+};
+
+&vreg_l3c_3p0 {
+	regulator-min-microvolt = <3008000>;
+	regulator-max-microvolt = <3008000>;
+};
+
+&spi4 {
+	status = "okay";
+	pinctrl-names = "default", "sleep";
+	pinctrl-0 = <&cape_touch_spi &cape_touch_cs>;
+	pinctrl-1 = <&cape_touch_spi_sleep &cape_touch_cs_sleep>;
+	synaptics@0 {
+		compatible = "synaptics-s3910";
+		reg = <0>;
+		chip-name = "S3910";
+		spi-max-frequency = <12000000>;
+		interrupt-parent = <&tlmm>;
+		interrupts = <21 0x2008>;
+		irq-gpio = <&tlmm 21 0x2008>;
+		reset-gpio = <&tlmm 20 GPIO_ACTIVE_LOW>;
+		enable1v8_gpio = <&tlmm 97 GPIO_ACTIVE_LOW>;
+		vdd_2v8-supply = <&vreg_l3c_3p0>;
+		vcc_1v8-supply = <&vreg_l4h_1p8>;
+		vdd_2v8_volt = <3008000>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&cape_touch_irq &cape_touch_reset>;
+		touchpanel,max-num-support = <10>;
+		touchpanel,tx-rx-num = <16 36>;
+		touchpanel,panel-coords = <8640 19296>;
+		touchpanel,display-coords = <1080 2412>;
+		touchpanel,touchmajor-limit = <256 256>;
+		touchpanel,int-mode = <1>;
+		touchpanel,tp_ic_type = <2>;
+		touchpanel,button-type = <4>;
+		panel_type = <3>;
+		firmware_name = "SS";
+		platform_support_project = <21841 21842>;
+		platform_support_project_dir = <21841 21841>;
+		platform_support_project_commandline = "mdss_dsi_oplus_boe_rm692e5_1080_2412_dsc_cmd";
+		spi_port_support;
+		pressure_report_support;
+		irq_need_dev_resume_ok;
+		enable_point_auto_change;
+		S3910 {
+			report_rate_default = <60>;
+			normal_config_version = <0>;
+		};
+	};
+};
+
+&tlmm {
+	cape_touch_spi: cape-touch-spi-state {
+		pins = "gpio16", "gpio17", "gpio18";
+		function = "qup4";
+		drive-strength = <6>;
+		bias-disable;
+	};
+	cape_touch_cs: cape-touch-cs-state {
+		pins = "gpio19";
+		function = "qup4";
+		drive-strength = <6>;
+		bias-disable;
+	};
+	cape_touch_spi_sleep: cape-touch-spi-sleep-state {
+		pins = "gpio16", "gpio17", "gpio18";
+		function = "gpio";
+		drive-strength = <2>;
+		bias-pull-down;
+	};
+	cape_touch_cs_sleep: cape-touch-cs-sleep-state {
+		pins = "gpio19";
+		function = "gpio";
+		drive-strength = <2>;
+		bias-pull-up;
+	};
+	cape_touch_irq: cape-touch-irq-state {
+		pins = "gpio21";
+		function = "gpio";
+		drive-strength = <8>;
+		bias-disable;
+		input-enable;
+	};
+	cape_touch_reset: cape-touch-reset-state {
+		pins = "gpio20";
+		function = "gpio";
+		drive-strength = <8>;
+		output-low;
+		bias-disable;
+	};
+};

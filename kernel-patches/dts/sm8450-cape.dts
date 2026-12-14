@@ -1,0 +1,1382 @@
+// SPDX-License-Identifier: BSD-3-Clause
+/*
+ * Copyright (c) 2021, Linaro Limited
+ */
+
+/dts-v1/;
+
+#include <dt-bindings/regulator/qcom,rpmh-regulator.h>
+#include "sm8450.dtsi"
+#include "pm8350.dtsi"
+#include "pm8350b.dtsi"
+#include "pm8350c.dtsi"
+#include "pm8450.dtsi"
+#include "pmk8350.dtsi"
+#include "pmr735a.dtsi"
+
+/ {
+	model = "OnePlus Ace Pro (PLK110)";
+	compatible = "oneplus,cape", "qcom,cape", "qcom,sm8450";
+	chassis-type = "handset";
+
+	aliases {
+		serial0 = &uart7;
+	};
+
+	chosen: chosen {
+		bootargs = "console=ttynull";
+	};
+
+	pmic-glink {
+		compatible = "qcom,sm8450-pmic-glink", "qcom,pmic-glink";
+		#address-cells = <1>;
+		#size-cells = <0>;
+		orientation-gpios = <&tlmm 91 GPIO_ACTIVE_HIGH>;
+
+		connector@0 {
+			compatible = "usb-c-connector";
+			reg = <0>;
+			power-role = "dual";
+			data-role = "dual";
+
+			ports {
+				#address-cells = <1>;
+				#size-cells = <0>;
+
+				port@0 {
+					reg = <0>;
+
+					pmic_glink_hs_in: endpoint {
+						remote-endpoint = <&usb_1_dwc3_hs>;
+					};
+				};
+
+				port@1 {
+					reg = <1>;
+
+					pmic_glink_ss_in: endpoint {
+						remote-endpoint = <&usb_1_qmpphy_out>;
+					};
+				};
+
+				port@2 {
+					reg = <2>;
+
+					pmic_glink_sbu: endpoint {
+					};
+				};
+
+			};
+		};
+	};
+
+	vph_pwr: vph-pwr-regulator {
+		compatible = "regulator-fixed";
+		regulator-name = "vph_pwr";
+		regulator-min-microvolt = <3700000>;
+		regulator-max-microvolt = <3700000>;
+
+		regulator-always-on;
+		regulator-boot-on;
+	};
+};
+
+&apps_rsc {
+	regulators-0 {
+		compatible = "qcom,pm8350-rpmh-regulators";
+		qcom,pmic-id = "b";
+
+		vdd-s1-supply = <&vph_pwr>;
+		vdd-s2-supply = <&vph_pwr>;
+		vdd-s3-supply = <&vph_pwr>;
+		vdd-s4-supply = <&vph_pwr>;
+		vdd-s5-supply = <&vph_pwr>;
+		vdd-s6-supply = <&vph_pwr>;
+		vdd-s7-supply = <&vph_pwr>;
+		vdd-s8-supply = <&vph_pwr>;
+		vdd-s9-supply = <&vph_pwr>;
+		vdd-s10-supply = <&vph_pwr>;
+		vdd-s11-supply = <&vph_pwr>;
+		vdd-s12-supply = <&vph_pwr>;
+
+		vdd-l1-l4-supply = <&vreg_s11b_0p95>;
+		vdd-l2-l7-supply = <&vreg_bob>;
+		vdd-l3-l5-supply = <&vreg_bob>;
+		vdd-l6-l9-l10-supply = <&vreg_s12b_1p25>;
+		vdd-l8-supply = <&vph_pwr>;
+
+		vreg_s10b_1p8: smps10 {
+			regulator-name = "vreg_s10b_1p8";
+			regulator-min-microvolt = <1800000>;
+			regulator-max-microvolt = <1800000>;
+		};
+
+		vreg_s11b_0p95: smps11 {
+			regulator-name = "vreg_s11b_0p95";
+			regulator-min-microvolt = <848000>;
+			regulator-max-microvolt = <1104000>;
+		};
+
+		vreg_s12b_1p25: smps12 {
+			regulator-name = "vreg_s12b_1p25";
+			regulator-min-microvolt = <1224000>;
+			regulator-max-microvolt = <1400000>;
+		};
+
+		vreg_l1b_0p91: ldo1 {
+			regulator-name = "vreg_l1b_0p91";
+			regulator-min-microvolt = <912000>;
+			regulator-max-microvolt = <920000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+
+		vreg_l2b_3p07: ldo2 {
+			regulator-name = "vreg_l2b_3p07";
+			regulator-min-microvolt = <3072000>;
+			regulator-max-microvolt = <3072000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+
+		vreg_l3b_0p9: ldo3 {
+			regulator-name = "vreg_l3b_0p9";
+			regulator-min-microvolt = <904000>;
+			regulator-max-microvolt = <904000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+
+		vreg_l5b_0p88: ldo5 {
+			regulator-name = "vreg_l5b_0p88";
+			regulator-min-microvolt = <880000>;
+			regulator-max-microvolt = <888000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+
+		vreg_l6b_1p2: ldo6 {
+			regulator-name = "vreg_l6b_1p2";
+			regulator-min-microvolt = <1200000>;
+			regulator-max-microvolt = <1200000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+
+		vreg_l7b_2p5: ldo7 {
+			regulator-name = "vreg_l7b_2p5";
+			regulator-min-microvolt = <2504000>;
+			regulator-max-microvolt = <2504000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+
+		vreg_l9b_1p2: ldo9 {
+			regulator-name = "vreg_l9b_1p2";
+			regulator-min-microvolt = <1200000>;
+			regulator-max-microvolt = <1200000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+	};
+
+	regulators-1 {
+		compatible = "qcom,pm8350c-rpmh-regulators";
+		qcom,pmic-id = "c";
+
+		vdd-s1-supply = <&vph_pwr>;
+		vdd-s2-supply = <&vph_pwr>;
+		vdd-s3-supply = <&vph_pwr>;
+		vdd-s4-supply = <&vph_pwr>;
+		vdd-s5-supply = <&vph_pwr>;
+		vdd-s6-supply = <&vph_pwr>;
+		vdd-s7-supply = <&vph_pwr>;
+		vdd-s8-supply = <&vph_pwr>;
+		vdd-s9-supply = <&vph_pwr>;
+		vdd-s10-supply = <&vph_pwr>;
+
+		vdd-l1-l12-supply = <&vreg_bob>;
+		vdd-l2-l8-supply = <&vreg_bob>;
+		vdd-l3-l4-l5-l7-l13-supply = <&vreg_bob>;
+		vdd-l6-l9-l11-supply = <&vreg_bob>;
+
+		vdd-bob-supply = <&vph_pwr>;
+
+		vreg_s1c_1p86: smps1 {
+			regulator-name = "vreg_s1c_1p86";
+			regulator-min-microvolt = <1800000>;
+			regulator-max-microvolt = <2024000>;
+		};
+
+		vreg_s10c_1p05: smps10 {
+			regulator-name = "vreg_s10c_1p05";
+			regulator-min-microvolt = <1000000>;
+			regulator-max-microvolt = <1100000>;
+		};
+
+		vreg_bob: bob {
+			regulator-name = "vreg_bob";
+			regulator-min-microvolt = <3008000>;
+			regulator-max-microvolt = <3960000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_AUTO>;
+		};
+
+
+		vreg_l3c_3p0: ldo3 {
+			regulator-name = "vreg_l3c_3p0";
+			regulator-min-microvolt = <3296000>;
+			regulator-max-microvolt = <3304000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+
+		vreg_l4c_1p8: ldo4 {
+			regulator-name = "vreg_l4c_1p8";
+			regulator-min-microvolt = <1704000>;
+			regulator-max-microvolt = <3000000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+
+		vreg_l5c_1p8: ldo5 {
+			regulator-name = "vreg_l5c_1p8";
+			regulator-min-microvolt = <1704000>;
+			regulator-max-microvolt = <3000000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+
+		vreg_l6c_1p8: ldo6 {
+			regulator-name = "vreg_l6c_1p8";
+			regulator-min-microvolt = <1800000>;
+			regulator-max-microvolt = <3008000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+
+		vreg_l7c_3p0: ldo7 {
+			regulator-name = "vreg_l7c_3p0";
+			regulator-min-microvolt = <3008000>;
+			regulator-max-microvolt = <3008000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+
+		vreg_l8c_1p8: ldo8 {
+			regulator-name = "vreg_l8c_1p8";
+			regulator-min-microvolt = <1800000>;
+			regulator-max-microvolt = <1800000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+
+		vreg_l9c_2p96: ldo9 {
+			regulator-name = "vreg_l9c_2p96";
+			regulator-min-microvolt = <2960000>;
+			regulator-max-microvolt = <3008000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+
+		vreg_l12c_1p8: ldo12 {
+			regulator-name = "vreg_l12c_1p8";
+			regulator-min-microvolt = <1800000>;
+			regulator-max-microvolt = <1968000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+
+		vreg_l13c_3p0: ldo13 {
+			regulator-name = "vreg_l13c_3p0";
+			regulator-min-microvolt = <3000000>;
+			regulator-max-microvolt = <3104000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+	};
+
+	regulators-2 {
+		compatible = "qcom,pm8450-rpmh-regulators";
+		qcom,pmic-id = "h";
+
+		vdd-s1-supply = <&vph_pwr>;
+		vdd-s2-supply = <&vph_pwr>;
+		vdd-s3-supply = <&vph_pwr>;
+		vdd-s4-supply = <&vph_pwr>;
+		vdd-s5-supply = <&vph_pwr>;
+		vdd-s6-supply = <&vph_pwr>;
+
+		vdd-l2-supply = <&vreg_bob>;
+		vdd-l3-supply = <&vreg_bob>;
+		vdd-l4-supply = <&vreg_bob>;
+
+
+		vreg_s3h_0p5: smps3 {
+			regulator-name = "vreg_s3h_0p5";
+			regulator-min-microvolt = <500000>;
+			regulator-max-microvolt = <500000>;
+		};
+
+		vreg_l2h_0p91: ldo2 {
+			regulator-name = "vreg_l2h_0p91";
+			regulator-min-microvolt = <880000>;
+			regulator-max-microvolt = <912000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+
+		vreg_l3h_0p91: ldo3 {
+			regulator-name = "vreg_l3h_0p91";
+			regulator-min-microvolt = <912000>;
+			regulator-max-microvolt = <912000>;
+			regulator-initial-mode = <RPMH_REGULATOR_MODE_HPM>;
+		};
+	};
+
+	regulators-3 {
+		compatible = "qcom,pmr735a-rpmh-regulators";
+		qcom,pmic-id = "e";
+
+		vdd-s1-supply = <&vph_pwr>;
+		vdd-s2-supply = <&vph_pwr>;
+		vdd-s3-supply = <&vph_pwr>;
+
+		vdd-l1-l2-supply = <&vreg_s2e_0p85>;
+		vdd-l3-supply = <&vph_pwr>;
+		vdd-l4-supply = <&vreg_s1c_1p86>;
+		vdd-l5-l6-supply = <&vreg_s1c_1p86>;
+		vdd-l7-bob-supply = <&vreg_bob>;
+
+
+		vreg_s2e_0p85: smps2 {
+			regulator-name = "vreg_s2e_0p85";
+			regulator-min-microvolt = <500000>;
+			regulator-max-microvolt = <1040000>;
+		};
+
+		vreg_l1e_0p8: ldo1 {
+			regulator-name = "vreg_l1e_0p8";
+			regulator-min-microvolt = <800000>;
+			regulator-max-microvolt = <800000>;
+		};
+
+		vreg_l2e_0p8: ldo2 {
+			regulator-name = "vreg_l2e_0p8";
+			regulator-min-microvolt = <800000>;
+			regulator-max-microvolt = <800000>;
+		};
+
+		vreg_l3e_1p2: ldo3 {
+			regulator-name = "vreg_l3e_1p2";
+			regulator-min-microvolt = <1200000>;
+			regulator-max-microvolt = <1200000>;
+		};
+
+		vreg_l4e_1p7: ldo4 {
+			regulator-name = "vreg_l4e_1p7";
+			regulator-min-microvolt = <1776000>;
+			regulator-max-microvolt = <1776000>;
+		};
+
+		vreg_l5e_0p88: ldo5 {
+			regulator-name = "vreg_l5e_0p88";
+			regulator-min-microvolt = <880000>;
+			regulator-max-microvolt = <880000>;
+		};
+
+		vreg_l6e_1p2: ldo6 {
+			regulator-name = "vreg_l6e_1p2";
+			regulator-min-microvolt = <1200000>;
+			regulator-max-microvolt = <1200000>;
+		};
+	};
+};
+
+&dispcc {
+	status = "okay";
+};
+
+&pcie0 {
+	status = "okay";
+};
+
+&pcie0_phy {
+	compatible = "oneplus,cape-pcie-phy", "qcom,sm8450-qmp-gen3x1-pcie-phy";
+	status = "okay";
+	vdda-phy-supply = <&vreg_l5b_0p88>;
+	vdda-pll-supply = <&vreg_l10c_1p2>;
+};
+
+&gpi_dma0 {
+	status = "okay";
+};
+
+&i2c5 {
+	status = "okay";
+};
+
+&qupv3_id_0 {
+	status = "okay";
+};
+
+&qupv3_id_2 {
+	status = "okay";
+};
+
+&remoteproc_adsp {
+	status = "okay";
+	firmware-name = "adsp.mdt";
+	oneplus,boot-on-demand;
+};
+
+/* The working Cape boot reserves the entire low video/ADSP range for ADSP. */
+&adsp_mem {
+	reg = <0x0 0x85700000 0x0 0x2800000>;
+};
+
+&video_mem {
+	status = "disabled";
+};
+
+&remoteproc_cdsp {
+	status = "okay";
+	firmware-name = "cdsp.mdt";
+};
+
+&remoteproc_mpss {
+	status = "okay";
+	firmware-name = "modem.mdt";
+};
+
+&remoteproc_slpi {
+	status = "okay";
+	firmware-name = "slpi.mdt";
+	oneplus,boot-on-demand;
+};
+
+/* Match the SLPI reservation in the working Cape boot. */
+&slpi_mem {
+	reg = <0x0 0x87f00000 0x0 0x1a00000>;
+};
+
+&sdhc_2 {
+	cd-gpios = <&tlmm 92 GPIO_ACTIVE_HIGH>;
+	pinctrl-names = "default", "sleep";
+	pinctrl-0 = <&sdc2_default_state &sdc2_card_det_n>;
+	pinctrl-1 = <&sdc2_sleep_state &sdc2_card_det_n>;
+	vmmc-supply = <&vreg_l9c_2p96>;
+	vqmmc-supply = <&vreg_l6c_1p8>;
+	no-sdio;
+	no-mmc;
+	status = "okay";
+};
+
+&spi4 {
+	status = "okay";
+};
+
+&spi18 {
+	status = "okay";
+};
+
+&spi19 {
+	status = "okay";
+};
+
+&tlmm {
+	gpio-reserved-ranges = <28 4>, <36 4>;
+
+	sdc2_card_det_n: sd-card-det-n-state {
+		pins = "gpio92";
+		function = "gpio";
+		drive-strength = <2>;
+		bias-pull-up;
+	};
+};
+
+&uart7 {
+	status = "okay";
+};
+
+&ufs_mem_hc {
+	status = "okay";
+
+	reset-gpios = <&tlmm 210 GPIO_ACTIVE_LOW>;
+
+	vcc-supply = <&vreg_l7b_2p5>;
+	vcc-max-microamp = <1100000>;
+	vccq-supply = <&vreg_l9b_1p2>;
+	vccq-max-microamp = <1200000>;
+	vdd-hba-supply = <&vreg_l9b_1p2>;
+};
+
+&ufs_mem_phy {
+	status = "okay";
+
+	vdda-phy-supply = <&vreg_l5b_0p88>;
+	vdda-pll-supply = <&vreg_l6b_1p2>;
+};
+
+&usb_1 {
+	status = "okay";
+};
+
+&usb_1_dwc3_hs {
+	remote-endpoint = <&pmic_glink_hs_in>;
+};
+
+&usb_1_hsphy {
+	compatible = "qcom,sm8550-snps-eusb2-phy";
+	vdd-supply = <&vreg_l5b_0p88>;
+	vdda12-supply = <&vreg_l10c_1p2>;
+	phys = <&eusb2_repeater>;
+	status = "okay";
+};
+
+&usb_1_qmpphy {
+	status = "okay";
+
+	vdda-phy-supply = <&vreg_l6b_1p2>;
+	vdda-pll-supply = <&vreg_l1b_0p91>;
+};
+
+&usb_1_qmpphy_out {
+	remote-endpoint = <&pmic_glink_ss_in>;
+};
+
+/*
+ * ---------------------------------------------------------------------------
+ * PLK110 (Cape) specifics
+ * ---------------------------------------------------------------------------
+ * Everything below is upstream-binding work still to be filled in from the
+ * downstream Cape device tree (outputs/dtbuild/cape.pp.dts on the host and
+ * devicetrees-src/dsi_panel_oplus_boe_rm692e5_1080_2412_dsc_cmd.dtsi).
+ *
+ * TODO (in order of bring-up value):
+ *   1. UFS rails: the QRD values above are inherited. Cape uses its own
+ *      vreg_l* rails; confirm against cape.pp.dts before flashing.
+ *   2. pm8010 (PM8010I/J @8/@9) cameras/sensor rails - cape.pp.dts has
+ *      qcom,pm8010i@8 / qcom,pm8010j@9.  Upstream support lives in
+ *      drivers/regulator/qcom-rpmh-regulator.c; add the regulator node here
+ *      once the pmic-id letters are confirmed.
+ *   3. Display: DSI panel is BOE RM692E5 (1080x2412 DSC cmd).  Upstream 6.18
+ *      already ships drivers/gpu/drm/panel/panel-raydium-rm692e5.c, so this
+ *      becomes a plain panel node plus a &mdss / &mdss_dsi0 override instead
+ *      of a downstream panel driver.
+ *   4. Touch / fingerprint / charger: i2c and spi children attached to the
+ *      corresponding &i2cN / &spiN nodes.
+ *   5. ABL still validates msm-id/board-id/pmic-id, so the shipped dtb must
+ *      keep the vendor values (msm-id <530 0x10000>) or be applied as an
+ *      overlay on the stock dtb.
+ * ---------------------------------------------------------------------------
+ */
+
+/* ===== PLK110 board data =====
+ *
+ * Verified against the stock device tree extracted from vendor_boot_CA17.img
+ * (3 FDTs: "Cape SoC", "Cape LTE Only SoC", "Ukee SoC") and stock/dtbo_a.img
+ * (2 entries, "Cape MTP" strings).
+ *
+ * Facts taken from those dumps:
+ *   - /soc/ufshc@1d84000 : compatible "qcom,ufshc", reset-gpios <&tlmm 0xd2>,
+ *     vcc / vccq / vdd-hba supplies driven by PMIC rails, status "ok".
+ *   - /soc/phy@1d87000   : UFS QMP PHY, upstream binding compatible
+ *     "qcom,sm8450-qmp-ufs-phy".
+ *   - PMICs present: PM8350 family (b), PM8350B/C, PM8450, PMK8350,
+ *     PMR735A/B, plus PM8010 (i/j) which the upstream RPMh regulator driver
+ *     already supports as "qcom,pm8010-rpmh-regulators".
+ *
+ * OPEN ITEM (blocks the real board bring-up):
+ *   None of the extracted DTBs contains the "*-rpmh-regulators" nodes, so the
+ *   exact cape rail assignments are still unknown.  The QRD regulator set
+ *   inherited above is therefore the working baseline; it must be replaced
+ *   with the real rails before the storage/display stack is trusted.
+ *   Best sources for them: a live dump of the stock kernel
+ *   (/sys/kernel/debug/regulator/regulator_summary) or the ABL-merged DT.
+ */
+
+&ufs_mem_hc {
+	/* cape: reset on TLMM 210 (0xd2), same as QRD */
+	status = "okay";
+};
+
+/* ===== ABL identity =====
+ *
+ * Taken from the 6.6 board overlays (oneplus-ovaltine*-pm8010-overlay.dts), whose
+ * board-id has been confirmed against this device by reading it back live:
+ *   qcom,board-id = <0x10008 0>
+ *
+ * ABL matches a DT against these two properties before handing it to the kernel,
+ * so a DT without them is either rejected or ignored.  They are inert for the
+ * upstream kernel itself.
+ */
+/ {
+	qcom,msm-id = <0x212 0x10000>;
+	qcom,board-id = <0 0>;
+};
+
+/* ===== PM8010I / PM8010J rails (camera only) =====
+ *
+ * Values extracted verbatim from the 6.6 vendor tree:
+ *   /opt/op_src/kernel/arch/arm64/boot/dts/vendor/qcom/waipio-pm8010-spmi.dtsi
+ *
+ * The upstream driver (drivers/regulator/qcom-rpmh-regulator.c) already supports
+ * them as "qcom,pm8010-rpmh-regulators" with child nodes ldo1..ldo7 and parent
+ * supplies vdd-l1-l2 / vdd-l3-l4 / vdd-l5 / vdd-l6 / vdd-l7.
+ *
+ *   PM8010I : l1 1104000  l2 1056000  l3 2904000  l4 2800000
+ *             l5 1800000  l6 2800000  l7 2960000
+ *   PM8010J : l1 1104000  l2 1056000  l3 1800000  l4 1800000
+ *             l5 2800000  l6 2800000  l7 3304000
+ *
+ * Deliberately NOT enabled yet: these rails feed the camera only, the camera is
+ * out of scope for the first boot, and enabling them without the correct parent
+ * supplies would just add probe deferrals.
+ */
+
+/* ===== UFS rails =====
+ *
+ * Values taken from the working vendor device tree:
+ *   /opt/qcom66/devicetrees/qcom/cape-mtp.dtsi
+ *     &ufshc_mem { vcc = <&L7B>; vccq = <&L9B>; vdd-hba = <&gcc_ufs_phy_gdsc>; }
+ *     &ufsphy_mem { vdda-phy = <&L5B>; vdda-pll = <&L10C>; }
+ *
+ * Differences against the QRD placeholders that were inherited:
+ *   - vdd-hba is the UFS PHY GDSC, not a PMIC rail (upstream models this as a
+ *     power domain, so the property is dropped here rather than pointed at L9B).
+ *   - the PHY PLL rail is PM8350C L10 (1.2 V), not PM8350B L6.
+ */
+&ufs_mem_hc {
+	vcc-supply = <&vreg_l7b_2p5>;
+	vcc-max-microamp = <1100000>;
+
+	vccq-supply = <&vreg_l9b_1p2>;
+	vccq-max-microamp = <1200000>;
+
+	/* vdd-hba handled through the UFS PHY power domain upstream */
+};
+
+&ufs_mem_phy {
+	vdda-phy-supply = <&vreg_l5b_0p88>;
+	vdda-phy-max-microamp = <197000>;
+
+	vdda-pll-supply = <&vreg_l10c_1p2>;
+	vdda-pll-max-microamp = <23700>;
+};
+
+/* PM8350C L10 = 1.2 V, the UFS PHY PLL rail on cape.  The upstream QRD dts does not
+ * declare it, so it is added here (PM8350C is the "regulators-1" group, pmic-id "c").
+ */
+&apps_rsc {
+	regulators-1 {
+		vreg_l10c_1p2: ldo10 {
+			regulator-name = "vreg_l10c_1p2";
+			regulator-min-microvolt = <1200000>;
+			regulator-max-microvolt = <1200000>;
+		};
+	};
+};
+
+/* ===== bring-up fixes (splash + usb) =====
+ * 1) Reserve the bootloader splash framebuffer (0xb8000000, 43 MB, confirmed from
+ *    downstream waipio-sde-display.dtsi) WITHOUT no-map: keeps it in the linear map
+ *    for op66_fbprintk's phys_to_virt(FB_PHYS) while preventing the buddy allocator
+ *    from handing out framebuffer pages.
+ * 2) Keep the validated USB2-only data path while retaining the PMIC GLINK role
+ *    switch. The role switch is required to deliver Type-C detach/attach events
+ *    back to DWC3 and to re-arm the QCOM VBUS-valid path on reconnect.
+ */
+&reserved_memory {
+	splash_memory: splash_region@b8000000 {
+		label = "cont_splash_region";
+		reg = <0x0 0xb8000000 0x0 0x02b00000>;
+	};
+};
+
+&usb_1 {
+	dr_mode = "otg";
+	maximum-speed = "high-speed";
+	phys = <&usb_1_hsphy>;
+	phy-names = "usb2-phy";
+	qcom,select-utmi-as-pipe-clk;
+	/* Match Cape's downstream HS PHY low-power restrictions. */
+	snps,usb2-gadget-lpm-disable;
+	snps,dis_u2_susphy_quirk;
+	snps,dis_u3_susphy_quirk;
+	usb-role-switch;
+	status = "okay";
+};
+
+/* ===== P1 Display wiring (BOE RM692E5) =====
+ *
+ * All pins and rails verified against stock/dtbo_a.img, cape-sde.dtsi,
+ * cape-sde-display.dtsi, cape-sde-display-pinctrl.dtsi, and
+ * dsi_panel_oplus_boe_rm692e5_1080_2412_dsc_cmd.dtsi:
+ *   - DSI0 controller vdda  : PM8350C L10 (1.2 V, vreg_l10c_1p2)
+ *   - DSI0 PHY vdds         : PM8350B L5  (0.88 V, vreg_l5b_0p88)
+ *   - Panel VDDIO           : PM8350C L12 (1.8 V, vreg_l12c_1p8)
+ *   - Panel VCI             : PM8350C L13 (3.0-3.1 V, vreg_l13c_3p0)
+ *   - Panel reset GPIO      : TLMM 3  (ACTIVE_LOW; downstream <1 10>, <0 5>, <1 32>)
+ *   - Panel TE (vsync) GPIO : TLMM 86 (function mdp_vsync)
+ *   - Panel VOUT GPIO       : TLMM 90 (ACTIVE_HIGH)
+ */
+&tlmm {
+	sde_dsi_active: sde-dsi-active-state {
+		pins = "gpio3";
+		function = "gpio";
+		drive-strength = <8>;
+		bias-disable;
+	};
+
+	sde_dsi_suspend: sde-dsi-suspend-state {
+		pins = "gpio3";
+		function = "gpio";
+		drive-strength = <2>;
+		bias-pull-down;
+	};
+
+	sde_te_active: sde-te-active-state {
+		pins = "gpio86";
+		function = "mdp_vsync";
+		drive-strength = <2>;
+		bias-pull-down;
+	};
+
+	sde_te_suspend: sde-te-suspend-state {
+		pins = "gpio86";
+		function = "mdp_vsync";
+		drive-strength = <2>;
+		bias-pull-down;
+	};
+
+	panel_vout_active: panel-vout-active-state {
+		pins = "gpio90";
+		function = "gpio";
+		drive-strength = <2>;
+		bias-disable;
+	};
+};
+
+&mdss {
+	status = "okay";
+};
+
+&mdss_dsi0 {
+	vdda-supply = <&vreg_l10c_1p2>;
+	status = "okay";
+
+	panel@0 {
+		compatible = "oneplus,rm692e5-boe-1080x2412";
+		reg = <0>;
+
+		vddio-supply = <&vreg_l12c_1p8>;
+		vci-supply = <&vreg_l13c_3p0>;
+
+		reset-gpios = <&tlmm 3 GPIO_ACTIVE_LOW>;
+		vout-gpios = <&tlmm 90 GPIO_ACTIVE_HIGH>;
+
+		pinctrl-0 = <&sde_dsi_active>, <&sde_te_active>, <&panel_vout_active>;
+		pinctrl-1 = <&sde_dsi_suspend>, <&sde_te_suspend>;
+		pinctrl-names = "default", "sleep";
+
+		port {
+			panel_in: endpoint {
+				remote-endpoint = <&mdss_dsi0_out>;
+			};
+		};
+	};
+};
+
+&mdss_dsi0_out {
+	data-lanes = <0 1 2 3>;
+	remote-endpoint = <&panel_in>;
+};
+
+&mdss_dsi0_phy {
+	vdds-supply = <&vreg_l5b_0p88>;
+	status = "okay";
+};
+
+/* ===== ABL memory + board-id =====
+ * Stock base DTB uses /memory (reg=<0 0 0 0>) + /ddr-regions instead of
+ * memory@a0000000, and leaves qcom,board-id = <0 0> for DTBO matching.
+ */
+/ {
+	/delete-node/ memory@a0000000;
+
+	memory {
+		device_type = "memory";
+		reg = <0x0 0x0 0x0 0x0>;
+	};
+
+	ddr-regions {
+	};
+};
+
+/* ===== P2 Power & Volume Keys =====
+ * Verified from stock/dtbo_a.img (e0.dts):
+ *   - Power Key  : PMK8350 pon_pwrkey (KEY_POWER)
+ *   - Volume Up  : PMK8350 pon_resin  (KEY_VOLUMEUP = 0x73)
+ *   - Volume Down: PM8350 GPIO 6      (KEY_VOLUMEDOWN = 0x72, ACTIVE_LOW, pull-up)
+ */
+/ {
+	gpio-keys {
+		compatible = "gpio-keys";
+		label = "gpio-keys";
+		pinctrl-names = "default";
+		pinctrl-0 = <&key_vol_down_default>;
+
+		key-volume-down {
+			label = "volume_down";
+			gpios = <&pm8350_gpios 6 GPIO_ACTIVE_LOW>;
+			linux,code = <KEY_VOLUMEDOWN>;
+			debounce-interval = <15>;
+			linux,can-disable;
+			wakeup-source;
+		};
+	};
+};
+
+&pm8350_gpios {
+	key_vol_down_default: key-vol-down-state {
+		pins = "gpio6";
+		function = "normal";
+		input-enable;
+		bias-pull-up;
+		power-source = <1>;
+	};
+};
+
+&pon_pwrkey {
+	status = "okay";
+};
+
+&pon_resin {
+	linux,code = <KEY_VOLUMEUP>;
+	status = "okay";
+};
+
+/* ===== ABL firmware/android & cont_splash_region =====
+ * Stock DTB[1] provides /firmware/android/vbmeta and stock DTBO provides
+ * /reserved-memory/splash_region (cont_splash_region @ 0xb8000000, 0x2b00000).
+ * Keeping both in base DTB guarantees ABL UpdateDeviceTree() succeeds and
+ * Linux does not allocate over the continuous splash framebuffer.
+ */
+/ {
+	firmware {
+		android {
+			compatible = "android,firmware";
+
+			vbmeta {
+				compatible = "android,vbmeta";
+				parts = "vbmeta,boot,system,vendor,dtbo,recovery";
+			};
+		};
+	};
+
+};
+
+/* ===== ABL-required __symbols__ (proven via on-device bisection [644:649]) ===== */
+/ {
+	arch_timer: timer {
+	};
+};
+
+&apps_rsc {
+	clock_rpmh: clock-controller {
+	};
+
+	dcvs_fp: qcom,dcvs-fp {
+	};
+};
+
+/* ===== SM8475 (cape) eUSB2 Repeater: NXP PTN3222 on qupv3_se14_i2c (i2c14) @ 0x4f =====
+ * Verified from stock/dtbo_a.img fragment@63 & fragment@3:
+ *   vdd18 = S10B (1.8V), vdd3 = L2B (3.07V), reset = PM8350C GPIO 7 (ACTIVE_LOW)
+ */
+&qupv3_id_1 {
+	status = "okay";
+};
+
+&i2c14 {
+	status = "okay";
+	clock-frequency = <400000>;
+
+	eusb2_repeater: redriver@4f {
+		compatible = "nxp,ptn3222";
+		reg = <0x4f>;
+		#phy-cells = <0>;
+		vdd3v3-supply = <&vreg_l2b_3p07>;
+		vdd1v8-supply = <&vreg_s10b_1p8>;
+		reset-gpios = <&pm8350c_gpios 7 GPIO_ACTIVE_LOW>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&eusb2_reset_default>;
+		qcom,param-override-seq =
+			<0x63 0x08>,
+			<0x00 0x07>,
+			<0x40 0x06>,
+			<0x03 0x0a>;
+		qcom,param-override-seq-host =
+			<0x62 0x08>,
+			<0x00 0x07>,
+			<0x40 0x06>,
+			<0x03 0x0a>;
+	};
+};
+
+&pm8350c_gpios {
+	eusb2_reset_default: eusb2-reset-state {
+		pins = "gpio7";
+		function = "normal";
+		output-high;
+		bias-disable;
+		power-source = <1>;
+	};
+};
+
+/* === SM8475 (cape) native compatibles: UFS v6 PHY + 5 LUCID_OLE clock controllers === */
+&gcc {
+	compatible = "qcom,sm8475-gcc";
+};
+
+&gpucc {
+	compatible = "qcom,sm8475-gpucc";
+};
+
+&dispcc {
+	compatible = "qcom,sm8475-dispcc";
+};
+
+&camcc {
+	compatible = "qcom,sm8475-camcc";
+};
+
+&videocc {
+	compatible = "qcom,sm8475-videocc";
+};
+
+&ufs_mem_phy {
+	compatible = "qcom,sm8475-qmp-ufs-phy";
+	reg = <0 0x01d80000 0 0x2000>;
+};
+
+/* === SM8475 (cape) TEE (shmbridge/smcinvoke/qseecom) + ICE HWKM === */
+&ice {
+	/* Map full ICE (0x8000) + HWKM (0x9000) MMIO window for wrappedkey_v0 */
+	reg = <0 0x01d88000 0 0x11000>;
+};
+
+&reserved_memory {
+	qseecom_mem: qseecom_region {
+		compatible = "shared-dma-pool";
+		alloc-ranges = <0x0 0x00000000 0x0 0xffffffff>;
+		reusable;
+		alignment = <0x0 0x400000>;
+		size = <0x0 0x4800000>;
+	};
+
+	qseecom_ta_mem: qseecom_ta_region {
+		compatible = "shared-dma-pool";
+		alloc-ranges = <0x0 0x00000000 0x0 0xffffffff>;
+		reusable;
+		alignment = <0x0 0x400000>;
+		size = <0x0 0x1000000>;
+	};
+};
+
+&soc {
+	qcom,msm_gsi {
+		compatible = "qcom,msm_gsi";
+	};
+
+	qcom,rmnet-ipa {
+		compatible = "qcom,rmnet-ipa3";
+		qcom,rmnet-ipa-ssr;
+		qcom,ipa-platform-type-msm;
+		qcom,ipa-advertise-sg-support;
+		qcom,ipa-napi-enable;
+	};
+
+	qcom,ipa_fws {
+		compatible = "qcom,pil-tz-generic";
+		qcom,pas-id = <0xf>;
+		qcom,firmware-name = "ipa_fws";
+		qcom,pil-force-shutdown;
+		status = "disabled";
+	};
+
+	ipa_hw: qcom,ipa@3e00000 {
+		compatible = "qcom,ipa";
+		reg = <0x03e00000 0x84000>, <0x03e04000 0xfc000>;
+		reg-names = "ipa-base", "gsi-base";
+		pas-ids = <0xf>;
+		firmware-names = "ipa_fws";
+		memory-regions = <&ipa_gsi_mem>;
+		qcom,ipa-cfg-offset = <0x0140000>;
+		interrupts = <GIC_SPI 654 IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI 432 IRQ_TYPE_LEVEL_HIGH>;
+		interrupt-names = "ipa-irq", "gsi-irq";
+		qcom,ipa-hw-ver = <22>;
+		qcom,ipa-hw-mode = <0>;
+		qcom,platform-type = <1>;
+		qcom,ee = <0>;
+		qcom,entire-ipa-block-size = <0x200000>;
+		qcom,use-ipa-tethering-bridge;
+		qcom,modem-cfg-emb-pipe-flt;
+		qcom,ipa-wdi3-over-gsi;
+		qcom,arm-smmu;
+		qcom,smmu-fast-map;
+		qcom,use-64-bit-dma-mask;
+		qcom,ipa-endp-delay-wa-v2;
+		qcom,ipa-ulso-wa;
+		qcom,lan-rx-napi;
+		qcom,tx-napi;
+		qcom,tx-poll;
+		qcom,wan-use-skb-page;
+		qcom,rmnet-ctl-enable;
+		qcom,rmnet-ll-enable;
+		qcom,ipa-uc-holb-monitor;
+		qcom,ipa-holb-monitor-poll-period = <5>;
+		qcom,ipa-holb-monitor-max-cnt-wlan = <10>;
+		qcom,ipa-holb-monitor-max-cnt-usb = <10>;
+		qcom,ipa-holb-monitor-max-cnt-11ad = <10>;
+		qcom,register-collection-on-crash;
+		qcom,testbus-collection-on-crash;
+		qcom,non-tn-collection-on-crash;
+		qcom,tx-wrapper-cache-max-size = <400>;
+		qcom,ipa-gpi-event-rp-ddr;
+		qcom,ulso-supported;
+		qcom,ulso-ip-id-min-linux-val = <0>;
+		qcom,ulso-ip-id-max-linux-val = <0xffff>;
+		qcom,ulso-ip-id-min-windows-val = <0>;
+		qcom,ulso-ip-id-max-windows-val = <0x7fff>;
+		qcom,max_num_smmu_cb = <4>;
+		clock-names = "core_clk";
+		clocks = <&clock_rpmh RPMH_IPA_CLK>;
+		qcom,interconnect,num-cases = <5>;
+		qcom,interconnect,num-paths = <3>;
+		interconnects = <&aggre2_noc MASTER_IPA &gem_noc SLAVE_LLCC>,
+				<&mc_virt MASTER_LLCC &mc_virt SLAVE_EBI1>,
+				<&gem_noc MASTER_APPSS_PROC &config_noc SLAVE_IPA_CFG>;
+		interconnect-names = "ipa_to_llcc", "llcc_to_ebi1", "appss_to_ipa";
+		qcom,no-vote = <0 0 0 0 0 0>;
+		qcom,svs2 = <590000 0 590000 1900000 0 76800>;
+		qcom,svs = <1200000 0 1200000 2800000 0 150000>;
+		qcom,nominal = <2400000 0 2400000 5500000 0 400000>;
+		qcom,turbo = <3600000 0 3600000 5500000 0 400000>;
+		qcom,bus-vector-names = "MIN", "SVS2", "SVS", "NOMINAL", "TURBO";
+		qcom,throughput-threshold = <2000 4000 8000>;
+		qcom,scaling-exceptions = <>;
+
+		qcom,smp2p_map_ipa_1_out {
+			compatible = "qcom,smp2p-map-ipa-1-out";
+			qcom,smem-states = <&ipa_smp2p_out 0>;
+			qcom,smem-state-names = "ipa-smp2p-out";
+		};
+
+		qcom,smp2p_map_ipa_1_in {
+			compatible = "qcom,smp2p-map-ipa-1-in";
+			interrupts-extended = <&ipa_smp2p_in 0 0>;
+			interrupt-names = "ipa-smp2p-in";
+		};
+
+		ipa_smmu_ap: ipa_smmu_ap {
+			compatible = "qcom,ipa-smmu-ap-cb";
+			iommus = <&apps_smmu 0x5c0 0x0>;
+			qcom,iommu-dma-addr-pool = <0x20000000 0x20000000>;
+			qcom,additional-mapping = <0x146a8000 0x146a8000 0x2000>;
+			qcom,iommu-dma = "atomic";
+			dma-coherent;
+			qcom,ipa-q6-smem-size = <36864>;
+		};
+
+		ipa_smmu_wlan: ipa_smmu_wlan {
+			compatible = "qcom,ipa-smmu-wlan-cb";
+			iommus = <&apps_smmu 0x5c1 0x0>;
+			qcom,iommu-dma = "atomic";
+		};
+
+		ipa_smmu_uc: ipa_smmu_uc {
+			compatible = "qcom,ipa-smmu-uc-cb";
+			iommus = <&apps_smmu 0x5c2 0x0>;
+			qcom,iommu-dma-addr-pool = <0x20000000 0x20000000>;
+			qcom,iommu-dma = "atomic";
+		};
+
+		ipa_smmu_11ad: ipa_smmu_11ad {
+			compatible = "qcom,ipa-smmu-11ad-cb";
+			iommus = <&apps_smmu 0x5c3 0x0>;
+			dma-coherent;
+			qcom,shared-cb;
+			qcom,iommu-group = <>;
+		};
+	};
+
+	qcom,msm-adsp-loader {
+		compatible = "qcom,adsp-loader";
+		qcom,rproc-handle = <&remoteproc_adsp>;
+		status = "okay";
+	};
+
+	qcom,msm-cdsp-loader {
+		compatible = "qcom,cdsp-loader";
+		qcom,rproc-handle = <&remoteproc_cdsp>;
+		status = "okay";
+	};
+
+	qcom,msm-slpi-loader {
+		compatible = "qcom,slpi-loader";
+		qcom,rproc-handle = <&remoteproc_slpi>;
+		status = "okay";
+	};
+
+	shmbridge {
+		compatible = "qcom,tee-shared-memory-bridge";
+	};
+
+	smcinvoke {
+		compatible = "qcom,smcinvoke";
+	};
+
+	qseecom@c1700000 {
+		compatible = "qcom,qseecom";
+		qcom,no-user-contig-mem-support;
+		memory-region = <&qseecom_mem>;
+		qseecom_mem = <&qseecom_mem>;
+		qseecom_ta_mem = <&qseecom_ta_mem>;
+		qcom,hlos-num-ce-hw-instances = <1>;
+		qcom,hlos-ce-hw-instance = <0>;
+		qcom,qsee-ce-hw-instance = <0>;
+		qcom,disk-encrypt-pipe-pair = <2>;
+		qcom,no-clock-support;
+		qcom,appsbl-qseecom-support;
+		qcom,commonlib64-loaded-by-uefi;
+		qcom,qsee-reentrancy-support = <2>;
+	};
+};
+
+&soc {
+	qmp_aop: qcom,qmp-aop {
+		compatible = "qcom,qmp-mbox";
+		qcom,qmp = <&aoss_qmp>;
+		label = "aop";
+		#mbox-cells = <1>;
+	};
+
+	qmp_tme: qcom,qmp-tme {
+		compatible = "qcom,qmp-mbox";
+		qcom,remote-pid = <0x0e>;
+		mboxes = <&ipcc 23 0>;
+		mbox-names = "tme_qmp";
+		interrupt-parent = <&ipcc>;
+		interrupts = <23 0 IRQ_TYPE_EDGE_RISING>;
+		label = "tme";
+		qcom,early-boot;
+		priority = <0>;
+		mbox-desc-offset = <0>;
+		#mbox-cells = <1>;
+	};
+
+	tmecom_qmp_client: qcom,tmecom-qmp-client {
+		compatible = "qcom,tmecom-qmp-client";
+		mboxes = <&qmp_tme 0>;
+		mbox-names = "tmecom";
+		label = "tmecom";
+	};
+};
+
+/* === SM8475 KGSL GPU + GMU (Adreno 730v3, coexists with upstream msm DPU) === */
+&gpu {
+	status = "disabled";
+};
+
+&gmu {
+	status = "disabled";
+};
+
+&soc {
+	msm_gpu: qcom,kgsl-3d0@3d00000 {
+		compatible = "qcom,adreno-gpu-gen7-4-0", "qcom,kgsl-3d0";
+		status = "okay";
+		reg = <0 0x03d00000 0 0x40000>,
+		      <0 0x03d61000 0 0x800>,
+		      <0 0x03d50000 0 0x10000>,
+		      <0 0x03d8b000 0 0x2000>,
+		      <0 0x03d9e000 0 0x1000>,
+		      <0 0x10900000 0 0x80000>,
+		      <0 0x00634000 0 0x1000>;
+		reg-names = "kgsl_3d0_reg_memory", "cx_dbgc", "rscc",
+			    "isense_cntl", "cx_misc", "qdss_gfx", "rdpm_cx";
+		interrupts = <GIC_SPI 300 IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI 286 IRQ_TYPE_LEVEL_HIGH>;
+		interrupt-names = "kgsl_3d0_irq", "freq_limiter_irq";
+
+		clocks = <&gcc GCC_GPU_MEMNOC_GFX_CLK>,
+			 <&gcc GCC_GPU_SNOC_DVM_GFX_CLK>,
+			 <&gpucc GPU_CC_AHB_CLK>;
+		clock-names = "gcc_gpu_memnoc_gfx",
+			      "gcc_gpu_snoc_dvm_gfx",
+			      "gpu_cc_ahb";
+
+		qcom,gpu-model = "Adreno730v3";
+		qcom,chipid = <0x07030002>;
+		qcom,initial-pwrlevel = <4>;
+		qcom,no-nap;
+		qcom,min-access-length = <32>;
+		qcom,ubwc-mode = <4>;
+		qcom,gpu-qdss-stm = <0x161c0000 0x40000>;
+
+		interconnects = <&gem_noc MASTER_GFX3D QCOM_ICC_TAG_ALWAYS
+				 &mc_virt SLAVE_EBI1 QCOM_ICC_TAG_ALWAYS>;
+		interconnect-names = "gpu_icc_path";
+
+		qcom,bus-table-cnoc = <0>, <100>;
+		qcom,bus-table-ddr =
+			<0>, <781250>, <1761718>, <2136718>, <2660156>, <3000000>,
+			<6074218>, <6671875>, <8171875>, <10687500>, <12484375>, <13085937>;
+
+		zap-shader {
+			memory-region = <&gpu_micro_code_mem>;
+			firmware-name = "a730_zap.mbn";
+		};
+
+		qcom,gpu-pwrlevels {
+			#address-cells = <1>;
+			#size-cells = <0>;
+			compatible = "qcom,gpu-pwrlevels";
+
+			qcom,gpu-pwrlevel@0 {
+				reg = <0>;
+				qcom,gpu-freq = <900000000>;
+				qcom,level = <416>;
+				qcom,bus-freq = <11>;
+				qcom,bus-min = <11>;
+				qcom,bus-max = <11>;
+				qcom,acd-level = <0x882b5ffd>;
+			};
+			qcom,gpu-pwrlevel@1 {
+				reg = <1>;
+				qcom,gpu-freq = <862000000>;
+				qcom,level = <384>;
+				qcom,bus-freq = <11>;
+				qcom,bus-min = <11>;
+				qcom,bus-max = <11>;
+				qcom,acd-level = <0x882b5ffd>;
+			};
+			qcom,gpu-pwrlevel@2 {
+				reg = <2>;
+				qcom,gpu-freq = <815000000>;
+				qcom,level = <320>;
+				qcom,bus-freq = <11>;
+				qcom,bus-min = <10>;
+				qcom,bus-max = <11>;
+				qcom,acd-level = <0x882b5ffd>;
+			};
+			qcom,gpu-pwrlevel@3 {
+				reg = <3>;
+				qcom,gpu-freq = <738000000>;
+				qcom,level = <256>;
+				qcom,bus-freq = <10>;
+				qcom,bus-min = <9>;
+				qcom,bus-max = <11>;
+				qcom,acd-level = <0x882d5ffd>;
+			};
+			qcom,gpu-pwrlevel@4 {
+				reg = <4>;
+				qcom,gpu-freq = <640000000>;
+				qcom,level = <224>;
+				qcom,bus-freq = <10>;
+				qcom,bus-min = <6>;
+				qcom,bus-max = <11>;
+				qcom,acd-level = <0xa82d5ffd>;
+			};
+			qcom,gpu-pwrlevel@5 {
+				reg = <5>;
+				qcom,gpu-freq = <599000000>;
+				qcom,level = <192>;
+				qcom,bus-freq = <8>;
+				qcom,bus-min = <6>;
+				qcom,bus-max = <9>;
+				qcom,acd-level = <0x882e5ffd>;
+			};
+			qcom,gpu-pwrlevel@6 {
+				reg = <6>;
+				qcom,gpu-freq = <545000000>;
+				qcom,level = <144>;
+				qcom,bus-freq = <8>;
+				qcom,bus-min = <6>;
+				qcom,bus-max = <9>;
+				qcom,acd-level = <0x882e5ffd>;
+			};
+			qcom,gpu-pwrlevel@7 {
+				reg = <7>;
+				qcom,gpu-freq = <492000000>;
+				qcom,level = <128>;
+				qcom,bus-freq = <6>;
+				qcom,bus-min = <6>;
+				qcom,bus-max = <8>;
+				qcom,acd-level = <0x882e5ffd>;
+			};
+			qcom,gpu-pwrlevel@8 {
+				reg = <8>;
+				qcom,gpu-freq = <421000000>;
+				qcom,level = <80>;
+				qcom,bus-freq = <6>;
+				qcom,bus-min = <3>;
+				qcom,bus-max = <8>;
+				qcom,acd-level = <0xa82e5ffd>;
+			};
+			qcom,gpu-pwrlevel@9 {
+				reg = <9>;
+				qcom,gpu-freq = <350000000>;
+				qcom,level = <64>;
+				qcom,bus-freq = <3>;
+				qcom,bus-min = <1>;
+				qcom,bus-max = <6>;
+				qcom,acd-level = <0x882f5ffd>;
+			};
+		};
+	};
+
+	kgsl_msm_iommu: qcom,kgsl-iommu@3da0000 {
+		compatible = "qcom,kgsl-smmu-v2";
+		reg = <0 0x03da0000 0 0x40000>;
+		power-domains = <&gpucc GPU_CX_GDSC>;
+
+		gfx3d_user: gfx3d_user {
+			compatible = "qcom,smmu-kgsl-cb";
+			iommus = <&adreno_smmu 0x0 0x400>;
+			qcom,iommu-dma = "disabled";
+		};
+
+		gfx3d_lpac: gfx3d_lpac {
+			compatible = "qcom,smmu-kgsl-cb";
+			iommus = <&adreno_smmu 0x1 0x400>;
+			qcom,iommu-dma = "disabled";
+		};
+
+		gfx3d_secure: gfx3d_secure {
+			compatible = "qcom,smmu-kgsl-cb";
+			iommus = <&adreno_smmu 0x2 0x400>;
+			qcom,iommu-dma = "disabled";
+		};
+	};
+
+	kgsl_gmu: qcom,gmu@3d69000 {
+		compatible = "qcom,gen7-gmu";
+		reg = <0 0x03d68000 0 0x37000>,
+		      <0 0x0b290000 0 0x10000>,
+		      <0 0x03d40000 0 0x10000>;
+		reg-names = "gmu", "gmu_pdc", "gmu_ao_blk_dec0";
+
+		interrupts = <GIC_SPI 304 IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI 305 IRQ_TYPE_LEVEL_HIGH>;
+		interrupt-names = "hfi", "gmu";
+
+		power-domains = <&gpucc GPU_CX_GDSC>,
+				<&gpucc GPU_GX_GDSC>;
+		power-domain-names = "cx", "gx";
+
+		clocks = <&gpucc GPU_CC_CX_GMU_CLK>,
+			 <&gpucc GPU_CC_CXO_CLK>,
+			 <&gcc GCC_DDRSS_GPU_AXI_CLK>,
+			 <&gcc GCC_GPU_MEMNOC_GFX_CLK>,
+			 <&gpucc GPU_CC_AHB_CLK>,
+			 <&gpucc GPU_CC_HUB_CX_INT_CLK>;
+		clock-names = "gmu_clk", "cxo_clk", "axi_clk",
+			      "memnoc_clk", "ahb_clk", "hub_clk";
+
+		mboxes = <&qmp_aop 0>;
+		mbox-names = "aop";
+
+		iommus = <&adreno_smmu 0x5 0x400>;
+		qcom,iommu-dma = "disabled";
+	};
+};
+
+#include "sm8450-cape-charger.dtsi"
+#include "sm8450-cape-touch.dtsi"
+#include "sm8450-cape-connectivity.dtsi"

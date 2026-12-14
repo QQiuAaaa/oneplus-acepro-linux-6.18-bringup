@@ -1,0 +1,1 @@
+/opt/qcom66/modules/vendor/oplus/kernel/device_info/device_info/device_info.h

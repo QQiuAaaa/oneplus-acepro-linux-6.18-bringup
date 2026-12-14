@@ -1,0 +1,150 @@
+# PLK110 (OnePlus Ace Pro / SM8450 / Cape) — FULL FUNCTIONAL module set.
+#
+# Scope: every driver the phone's hardware actually uses, all built as modules from this tree so
+# vermagic/CRC match the Image by construction.  NOT the 10k allmodconfig surface — no kunit,
+# no gunyah, no reloc-test, no drivers for other SoCs.
+#
+# kconfig silently drops a symbol whose parent is off, so parents come first.
+
+# =====================================================================
+# TIER 0 — generic parents
+# =====================================================================
+CONFIG_COMMON_CLK_QCOM=y
+CONFIG_PINCTRL_MSM=y
+CONFIG_ARM_SMMU=y
+CONFIG_ARM_SMMU_QCOM=y
+CONFIG_QCOM_GPI_DMA=m
+CONFIG_RESET_QCOM_AOSS=m
+CONFIG_QCOM_AOSS_QMP=y
+CONFIG_QCOM_COMMAND_DB=y
+CONFIG_QCOM_SMEM=y
+CONFIG_QCOM_RPMH=y
+CONFIG_QCOM_RPMHPD=m
+CONFIG_QCOM_LLCC=m
+CONFIG_QRTR=m
+CONFIG_QRTR_SMD=m
+CONFIG_NVMEM_QCOM_QFPROM=m
+CONFIG_QCOM_PD_MAPPER=m
+CONFIG_QCOM_APCS_IPC=m
+CONFIG_INTERCONNECT_QCOM_RPMH=m
+
+# =====================================================================
+# TIER 1 — clocks / interconnect / pinctrl
+# =====================================================================
+CONFIG_SM_GCC_8450=m
+CONFIG_SM_DISPCC_8450=m
+CONFIG_SM_GPUCC_8450=m
+CONFIG_SM_CAMCC_8450=m
+CONFIG_SM_VIDEOCC_8450=m
+CONFIG_PINCTRL_SM8450=m
+CONFIG_INTERCONNECT_QCOM_SM8450=m
+
+# =====================================================================
+# TIER 2 — power: PMIC bus, regulators, thermal, ADC
+# =====================================================================
+CONFIG_SPMI=y
+CONFIG_SPMI_MSM_PMIC_ARB=m
+CONFIG_REGULATOR=y
+CONFIG_REGULATOR_QCOM_RPMH=m
+CONFIG_REGULATOR_QCOM_SPMI=m
+CONFIG_MFD_SPMI_PMIC=m
+CONFIG_QCOM_SPMI_TEMP_ALARM=m
+CONFIG_QCOM_SPMI_ADC5=m
+CONFIG_QCOM_TSENS=m
+CONFIG_QCOM_CPR=m
+CONFIG_ARM_QCOM_CPUFREQ_HW=m
+
+# =====================================================================
+# TIER 3 — storage
+# =====================================================================
+CONFIG_SCSI_UFS_QCOM=m
+CONFIG_PHY_QCOM_QMP=m
+CONFIG_PHY_QCOM_QMP_UFS=m
+# real symbol name: drivers/soc/qcom/Makefile uses CONFIG_QCOM_INLINE_CRYPTO_ENGINE
+CONFIG_QCOM_INLINE_CRYPTO_ENGINE=m
+
+# =====================================================================
+# TIER 4 — display / GPU
+# =====================================================================
+CONFIG_DRM_MSM=m
+CONFIG_DRM_PANEL_RAYDIUM_RM692E5=m
+CONFIG_BACKLIGHT_CLASS_DEVICE=y
+
+# =====================================================================
+# TIER 5 — audio (codec + soundwire + qcom machine driver)
+# =====================================================================
+CONFIG_SOUNDWIRE=m
+CONFIG_SND_SOC_QCOM=m
+CONFIG_SND_SOC_WCD938X=m
+CONFIG_SND_SOC_WCD938X_SDW=m
+
+# =====================================================================
+# TIER 6 — USB / Type-C
+# =====================================================================
+CONFIG_TYPEC=y
+CONFIG_TYPEC_UCSI=y
+CONFIG_EXTCON=y
+CONFIG_USB_DWC3=m
+CONFIG_PHY_QCOM_QMP_USB=m
+CONFIG_PHY_QCOM_QMP_COMBO=m
+
+# =====================================================================
+# TIER 7 — camera / video
+# =====================================================================
+CONFIG_VIDEO_QCOM_CAMSS=m
+CONFIG_VIDEO_QCOM_VENUS=m
+
+# =====================================================================
+# TIER 8 — wireless (WCN6855 on SM8450)
+# =====================================================================
+# ATH11K needs the cfg80211/mac80211 stack first
+CONFIG_CFG80211=m
+CONFIG_MAC80211=m
+# 6.18 gates every ath driver behind this vendor switch
+CONFIG_WLAN_VENDOR_ATH=y
+CONFIG_ATH11K=m
+CONFIG_ATH11K_PCI=m
+CONFIG_ATH11K_AHB=m
+CONFIG_BT_QCA=m
+
+# =====================================================================
+# TIER 9 — inter-processor IPC and remote processors
+# =====================================================================
+# RPMSG_QCOM_GLINK itself is a hidden symbol, selected by the _RPM/_SMEM variants
+CONFIG_RPMSG_QCOM_GLINK_RPM=m
+CONFIG_RPMSG_QCOM_GLINK_SMEM=m
+CONFIG_QCOM_SMD_RPM=y
+CONFIG_RPMSG=m
+CONFIG_QCOM_RPROC_COMMON=m
+CONFIG_QCOM_Q6V5_COMMON=m
+CONFIG_QCOM_Q6V5_PAS=m
+CONFIG_QCOM_SMP2P=m
+CONFIG_QCOM_SMSM=m
+CONFIG_QCOM_SYSMON=m
+CONFIG_QCOM_IPCC=m
+
+# =====================================================================
+# TIER 10 — on-board serial buses and small peripherals
+# =====================================================================
+CONFIG_I2C_QCOM_GENI=m
+CONFIG_SPI_QCOM_GENI=m
+CONFIG_SPI_QCOM_QSPI=m
+CONFIG_RTC_DRV_PM8XXX=m
+
+# === audit bring-up fixes ===
+CONFIG_HWSPINLOCK_QCOM=y
+CONFIG_PHY_QCOM_USB_SNPS_FEMTO_V2=y
+CONFIG_PHY_QCOM_QMP=y
+CONFIG_PHY_QCOM_QMP_COMBO=y
+CONFIG_PHY_QCOM_QMP_USB=y
+CONFIG_PHY_QCOM_QMP_UFS=y
+CONFIG_USB_DWC3=y
+CONFIG_USB_DWC3_QCOM=y
+CONFIG_QCOM_CLK_RPMH=m
+CONFIG_QCOM_PDC=m
+CONFIG_PINCTRL_QCOM_SPMI_PMIC=m
+CONFIG_RESET_QCOM_PDC=m
+CONFIG_INPUT_PM8941_PWRKEY=m
+CONFIG_POWER_RESET_QCOM_PON=m
+CONFIG_QCOM_PMIC_GLINK=m
+CONFIG_DMABUF_HEAPS_QCOM_COMPAT=m

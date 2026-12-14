@@ -1,0 +1,79 @@
+# PLK110 (OnePlus Ace Pro / SM8450 / Cape) device fragment for the ACK 6.18 tree.
+#
+# Design rule: EVERY SoC driver is built as a module from this very tree, so vermagic and CRC
+# match the Image by construction — no vermagic patching anywhere.
+#
+# Layering matters: kconfig silently drops a symbol whose parent is off, so the generic Qualcomm
+# parents are enabled first and the SM8450 children afterwards.
+
+# ============ generic Qualcomm core (parents) ============
+CONFIG_COMMON_CLK_QCOM=y
+CONFIG_PINCTRL_MSM=y
+CONFIG_ARM_SMMU=y
+CONFIG_ARM_SMMU_QCOM=y
+CONFIG_QCOM_GPI_DMA=m
+CONFIG_RESET_QCOM_AOSS=m
+CONFIG_QCOM_AOSS_QMP=y
+CONFIG_QCOM_COMMAND_DB=y
+CONFIG_QCOM_SMEM=y
+CONFIG_QCOM_RPMH=y
+CONFIG_QCOM_RPMHPD=m
+CONFIG_QCOM_LLCC=m
+
+# QRTR is a hard dependency of QCOM_PD_MAPPER (depends on NET && QRTR)
+CONFIG_QRTR=m
+CONFIG_QRTR_SMD=m
+CONFIG_QRTR_TUN=m
+
+# NVMEM_QCOM_QFPROM is a hard dependency of QCOM_TSENS
+CONFIG_NVMEM_QCOM_QFPROM=m
+
+# depends on QRTR (above) + QCOM_SCM
+CONFIG_QCOM_PD_MAPPER=m
+CONFIG_QCOM_TSENS=m
+
+CONFIG_QCOM_APCS_IPC=m
+CONFIG_INTERCONNECT_QCOM_RPMH=m
+
+# ============ SM8450 SoC drivers (modules) ============
+CONFIG_SM_GCC_8450=m
+CONFIG_SM_DISPCC_8450=m
+CONFIG_SM_CAMCC_8450=m
+CONFIG_SM_GPUCC_8450=m
+CONFIG_SM_VIDEOCC_8450=m
+CONFIG_PINCTRL_SM8450=m
+CONFIG_INTERCONNECT_QCOM_SM8450=m
+
+# ============ storage ============
+CONFIG_SCSI_UFS_QCOM=m
+CONFIG_PHY_QCOM_QMP=m
+CONFIG_PHY_QCOM_QMP_UFS=m
+
+# ============ display ============
+CONFIG_DRM_MSM=m
+CONFIG_DRM_PANEL_RAYDIUM_RM692E5=m
+
+# ============ misc ============
+CONFIG_QCOM_IPCC=m
+CONFIG_QCOM_SMD_RPM=y
+
+# ============ OPLUS charging / battery stack (v1 framework, SuperVOOC) ============
+# Source: drivers/power/oplus (ported from the 6.6.89 OPLUS tree)
+CONFIG_OPLUS_CHARGER=y
+CONFIG_OPLUS_CHG=m
+CONFIG_OPLUS_SM8450_CHARGER=y
+CONFIG_OPLUS_CHARGER_OPTIGA=y
+CONFIG_OPLUS_SMART_CHARGER_SUPPORT=y
+CONFIG_OPLUS_CALL_MODE_SUPPORT=y
+CONFIG_OPLUS_SHORT_C_BATT_CHECK=y
+CONFIG_OPLUS_SHORT_HW_CHECK=y
+CONFIG_OPLUS_SHORT_IC_CHECK=y
+CONFIG_OPLUS_SHORT_USERSPACE=y
+CONFIG_OPLUS_CHIP_SOC_NODE=y
+CONFIG_OPLUS_RTC_DET_SUPPORT=y
+CONFIG_OPLUS_SMOOTH_SOC=y
+CONFIG_OPLUS_HVDCP_SUPPORT=y
+# the OPLUS driver owns the PMIC glink battery-charger client
+# CONFIG_BATTERY_QCOM_BATTMGR is not set
+# CONFIG_TEST_POWER is not set
+# CONFIG_THERMAL_EMULATION is not set

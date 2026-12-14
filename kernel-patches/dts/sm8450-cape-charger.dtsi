@@ -1,0 +1,806 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/*
+ * SM8475 (cape / OnePlus Ace Pro) OPLUS charging stack v1.
+ *
+ * Sources: stock dtbo overlay fragments
+ *   fragment@20/66/67/71 -> battery charger node (/soc/qcom,pmic_glink/qcom,battery_charger)
+ *   fragment@61          -> /soc/oplus,adsp-voocphy
+ *   fragment@65          -> /soc/oplus,track-charge
+ *   fragment@74          -> qupv3_se1_i2c (i2c1) sc8571 charge pump @0x65/@0x67
+ *
+ * The v1 framework is selected: no "oplus,chg_framework_v2" property is present.
+ * NTC inputs and PMIC analog GPIO states follow the 21841 board wiring.
+ */
+
+#include <dt-bindings/iio/qcom,spmi-adc7-pm8350.h>
+
+/ {
+	battery_charger: battery-charger {
+		compatible = "qcom,battery-charger";
+		oplus,ntc-adc-microvolt;
+		oplus,ic_type = <0>; /* OPLUS_CHG_IC_BUCK */
+		oplus,ic_index = <0>;
+		io-channels = <&pmk8350_vadc PM8350_ADC7_GPIO1_100K_PU(1)>,
+			      <&pmk8350_vadc PM8350_ADC7_GPIO2_100K_PU(1)>,
+			      <&pmk8350_vadc PM8350_ADC7_GPIO4_100K_PU(1)>;
+		io-channel-names = "usb_temp_adc", "usb_supplementary_temp_adc",
+				   "subboard_temp_adc";
+		qcom,dischg-gpio = <&pm8350c_gpios 9 GPIO_ACTIVE_HIGH>;
+		pinctrl-names = "default", "dischg_enable", "dischg_disable",
+				"usbtemp_l_gpio_default", "usbtemp_r_gpio_default",
+				"subboard_temp_gpio_default";
+		pinctrl-0 = <&cape_charger_ntc>;
+		pinctrl-1 = <&cape_dischg_enable>;
+		pinctrl-2 = <&cape_dischg_disable>;
+		pinctrl-3 = <&cape_charger_ntc>;
+		pinctrl-4 = <&cape_charger_ntc>;
+		pinctrl-5 = <&cape_charger_ntc>;
+
+
+			oplus,chg_ops = "plat-pmic";
+			qcom,smart_charging_screenoff;
+			qcom,voocphy_support = <0x01>;
+			oplus,full_limit_curr_support;
+			qcom,input_current_charger_ma = <0x7d0>;
+			qcom,pd_input_current_charger_ma = <0x7d0>;
+			qcom,qc_input_current_charger_ma = <0x7d0>;
+			qcom,input_current_usb_ma = <0x1f4>;
+			qcom,input_current_cdp_ma = <0x5dc>;
+			qcom,input_current_led_ma = <0x4b0>;
+			qcom,input_current_led_ma_high = <0x4b0>;
+			qcom,input_current_led_ma_warm = <0x5dc>;
+			qcom,input_current_led_ma_normal = <0x7d0>;
+			qcom,led_warm_bat_decidegc = <0x15e>;
+			qcom,led_high_bat_decidegc = <0x172>;
+			qcom,input_current_camera_ma = <0x4b0>;
+			qcom,input_current_vooc_led_ma_high = <0x898>;
+			qcom,input_current_vooc_led_ma_warm = <0xc80>;
+			qcom,input_current_vooc_led_ma_normal = <0xe10>;
+			qcom,input_current_vooc_ma_normal = <0xe10>;
+			qcom,vooc_temp_bat_normal_decidegc = <0x15e>;
+			qcom,input_current_vooc_ma_warm = <0xc80>;
+			qcom,vooc_temp_bat_warm_decidegc = <0x172>;
+			qcom,input_current_vooc_ma_high = <0x898>;
+			qcom,vooc_temp_bat_hot_decidegc = <0x1b8>;
+			qcom,charger_current_vooc_ma_normal = <0x708>;
+			qcom,chg_ctrl_by_calling;
+			qcom,input_current_calling_ma = <0x5dc>;
+			qcom,overtemp_bat_decidegc = <0x15e>;
+			qcom,iterm_disabled = <0x00>;
+			qcom,iterm_ma = <0x84>;
+			qcom,recharge-mv = <0x64>;
+			qcom,batt_capacity_mah = <0x12c0>;
+			qcom,removed_bat_decidegc = <0x186>;
+			qcom,cold_bat_decidegc = <0xc8>;
+			qcom,temp_cold_vfloat_mv = <0x1171>;
+			qcom,temp_cold_fastchg_current_ma_high = <0x15e>;
+			qcom,temp_cold_fastchg_current_ma_low = <0x64>;
+			qcom,temp_cold_fastchg_current_ma = <0x64>;
+			qcom,freeze_bat_decidegc = <0x64>;
+			qcom,temp_freeze_fastchg_current_ma_high = <0x384>;
+			qcom,temp_freeze_fastchg_current_ma_low = <0x15e>;
+			qcom,temp_freeze_fastchg_current_ma = <0x15e>;
+			qcom,little_cold_bat_decidegc = <0x00>;
+			qcom,temp_little_cold_vfloat_mv = <0x1171>;
+			qcom,temp_little_cold_fastchg_current_ma_high = <0x44c>;
+			qcom,temp_little_cold_fastchg_current_ma_low = <0x44c>;
+			qcom,temp_little_cold_fastchg_current_ma = <0x44c>;
+			qcom,pd_temp_little_cold_fastchg_current_ma_high = <0x7d0>;
+			qcom,pd_temp_little_cold_fastchg_current_ma_low = <0x640>;
+			qcom,qc_temp_little_cold_fastchg_current_ma_high = <0x7d0>;
+			qcom,qc_temp_little_cold_fastchg_current_ma_low = <0x640>;
+			qcom,cool_bat_decidegc = <0x32>;
+			qcom,temp_cool_vfloat_mv = <0x1171>;
+			qcom,temp_cool_fastchg_current_ma_high = <0x44c>;
+			qcom,temp_cool_fastchg_current_ma_low = <0x44c>;
+			qcom,pd_temp_cool_fastchg_current_ma_high = <0x7d0>;
+			qcom,pd_temp_cool_fastchg_current_ma_low = <0x7d0>;
+			qcom,qc_temp_cool_fastchg_current_ma_high = <0x7d0>;
+			qcom,qc_temp_cool_fastchg_current_ma_low = <0x7d0>;
+			qcom,little_cool_bat_decidegc = <0x78>;
+			qcom,temp_little_cool_vfloat_mv = <0x1171>;
+			qcom,temp_little_cool_fastchg_current_ma = <0x44c>;
+			qcom,pd_temp_little_cool_fastchg_current_ma = <0x7d0>;
+			qcom,qc_temp_little_cool_fastchg_current_ma = <0x7d0>;
+			qcom,normal_bat_decidegc = <0xa0>;
+			qcom,temp_normal_fastchg_current_ma = <0x44c>;
+			qcom,temp_normal_vfloat_mv = <0x1171>;
+			qcom,pd_temp_normal_fastchg_current_ma = <0x7d0>;
+			qcom,qc_temp_normal_fastchg_current_ma = <0x7d0>;
+			qcom,warm_bat_decidegc = <0x1c2>;
+			qcom,temp_warm_vfloat_mv = <0x1022>;
+			qcom,temp_warm_fastchg_current_ma = <0x2bc>;
+			qcom,pd_temp_warm_fastchg_current_ma = <0x2bc>;
+			qcom,qc_temp_warm_fastchg_current_ma = <0x2bc>;
+			qcom,temp_warm_fastchg_current_ma_led_on = <0x12c>;
+			qcom,hot_bat_decidegc = <0x212>;
+			qcom,non_standard_vfloat_mv = <0xf8c>;
+			qcom,non_standard_fastchg_current_ma = <0x200>;
+			qcom,short_c_bat_cv_mv = <0x10ea>;
+			qcom,short_c_bat_vfloat_mv = <0xed8>;
+			qcom,short_c_bat_fastchg_current_ma = <0x200>;
+			qcom,cold_vfloat_sw_limit = <0x113f>;
+			qcom,little_cold_vfloat_sw_limit = <0x113f>;
+			qcom,cool_vfloat_sw_limit = <0x113f>;
+			qcom,little_cool_vfloat_sw_limit = <0x113f>;
+			qcom,normal_vfloat_sw_limit = <0x113f>;
+			qcom,warm_vfloat_sw_limit = <0xff0>;
+			qcom,non_standard_vfloat_sw_limit = <0xf5a>;
+			qcom,short_c_bat_vfloat_sw_limit = <0xea6>;
+			qcom,max_chg_time_sec = <0x8ca0>;
+			qcom,charger_hv_thr = <0x26ac>;
+			qcom,charger_recv_thr = <0x251c>;
+			qcom,charger_lv_thr = <0xd48>;
+			qcom,vbatt_full_thr = <0x1171>;
+			qcom,vbatt_hv_thr = <0x11f8>;
+			qcom,vfloat_step_mv = <0x08>;
+			qcom,non_standard_vfloat_over_sw_limit = <0xf96>;
+			qcom,cold_vfloat_over_sw_limit = <0x117b>;
+			qcom,little_cold_vfloat_over_sw_limit = <0x117b>;
+			qcom,cool_vfloat_over_sw_limit = <0x117b>;
+			qcom,little_cool_vfloat_over_sw_limit = <0x117b>;
+			qcom,normal_vfloat_over_sw_limit = <0x117b>;
+			qcom,warm_vfloat_over_sw_limit = <0x102c>;
+			oplus_spec,dec-vol-fv-mv = <0x28>;
+			qcom,vooc-high-temp = <0x208>;
+			qcom,vooc-normal-high-temp = <0x1ae>;
+			qcom,vooc-warm-allow-soc = <0x32>;
+			qcom,vooc_batt_over_high_temp = <0x1fe>;
+			qcom,vooc-warm-allow-vol = <0x1022>;
+			qcom,usbtemp_batt_temp_low = <0x32>;
+			qcom,usbtemp_batt_temp_high = <0x32>;
+			qcom,usbtemp_ntc_temp_low = <0x39>;
+			qcom,usbtemp_ntc_temp_high = <0x45>;
+			qcom,usbtemp_temp_gap_low_with_batt_temp = <0x07>;
+			qcom,usbtemp_temp_gap_high_with_batt_temp = <0x0c>;
+			qcom,usbtemp_temp_gap_low_without_batt_temp = <0x0c>;
+			qcom,usbtemp_temp_gap_high_without_batt_temp = <0x18>;
+			qcom.usbtemp_rise_fast_temp_low = <0x03>;
+			qcom.usbtemp_rise_fast_temp_high = <0x03>;
+			qcom.usbtemp_rise_fast_temp_count_low = <0x1e>;
+			qcom.usbtemp_rise_fast_temp_count_high = <0x14>;
+			qcom,usbtemp_cool_down_ntc_low = <0x36>;
+			qcom,usbtemp_cool_down_ntc_high = <0x41>;
+			qcom,usbtemp_cool_down_gap_low = <0x0c>;
+			qcom,usbtemp_cool_down_gap_high = <0x14>;
+			qcom,usbtemp_cool_down_recover_ntc_low = <0x30>;
+			qcom,usbtemp_cool_down_recover_ntc_high = <0x3c>;
+			qcom,usbtemp_cool_down_recover_gap_low = <0x06>;
+			qcom,usbtemp_cool_down_recover_gap_high = <0x0f>;
+			qcom,vbatt_power_off = <0xce4>;
+			qcom,vbatt_soc_1 = <0xcee>;
+			qcom,vooc_project = <0x09>;
+			qcom,vbatt_num = <0x02>;
+			qcom,ffc_support;
+			qcom,dual_ffc;
+			qcom,normal_vterm_hw_inc = <0x12>;
+			qcom,non_normal_vterm_hw_inc = <0x12>;
+			qcom,ff1_normal_fastchg_ma = <0x226>;
+			qcom,ff1_warm_fastchg_ma = <0x226>;
+			qcom,ffc2_normal_fastchg_ma = <0x15e>;
+			qcom,ffc2_temp_warm_decidegc = <0x15e>;
+			qcom,ffc2_warm_fastchg_ma = <0x190>;
+			qcom,ffc2_temp_high_decidegc = <0x190>;
+			qcom,ffc2_temp_low_decidegc = <0x78>;
+			qcom,ff1_exit_step_ma = <0x96>;
+			qcom,ff1_warm_exit_step_ma = <0x96>;
+			qcom,ffc2_exit_step_ma = <0x96>;
+			qcom,ffc2_warm_exit_step_ma = <0x96>;
+			qcom,ffc_normal_vfloat_sw_limit = <0x1180>;
+			qcom,ffc_temp_normal_vfloat_mv = <0x1194>;
+			qcom,ffc1_temp_normal_vfloat_mv = <0x1194>;
+			qcom,ffc1_normal_vfloat_over_sw_limit = <0x1194>;
+			qcom,ffc_normal_vfloat_over_sw_limit = <0x1194>;
+			qcom,ffc_warm_vfloat_sw_limit = <0x1180>;
+			qcom,ffc_temp_warm_vfloat_mv = <0x1194>;
+			qcom,ffc_warm_vfloat_over_sw_limit = <0x1194>;
+			qcom,ffc2_normal_vfloat_sw_limit = <0x1171>;
+			qcom,ffc2_temp_normal_vfloat_mv = <0x1194>;
+			qcom,ffc2_normal_vfloat_over_sw_limit = <0x1194>;
+			qcom,ffc2_warm_vfloat_sw_limit = <0x1171>;
+			qcom,ffc2_temp_warm_vfloat_mv = <0x1194>;
+			qcom,ffc2_warm_vfloat_over_sw_limit = <0x1194>;
+			qcom,default_iterm_ma = <0x84>;
+			qcom,default_temp_normal_fastchg_current_ma = <0x44c>;
+			qcom,default_normal_vfloat_sw_limit = <0x113f>;
+			qcom,default_temp_normal_vfloat_mv = <0x1171>;
+			qcom,default_normal_vfloat_over_sw_limit = <0x117b>;
+			qcom,default_temp_little_cool_fastchg_current_ma = <0x44c>;
+			qcom,default_little_cool_vfloat_sw_limit = <0x113f>;
+			qcom,default_temp_little_cool_vfloat_mv = <0x1171>;
+			qcom,default_little_cool_vfloat_over_sw_limit = <0x117b>;
+			qcom,fg_info_package_read_support;
+			qcom,check_batt_full_by_sw;
+			qcom,external_gauge;
+			qcom,chg_ctrl_by_lcd;
+			qcom,chg_ctrl_by_vooc;
+			qcom,chg_ctrl_by_camera;
+			qcom,sw_vfloat_over_protect_enable;
+			qcom,usbtemp_batttemp_gap = <0x0c>;
+			qcom,usbtemp_change_gap;
+			qcom,support_usbtemp_protect_v2;
+			qcom,vbatt_pdqc_to_9v_thr = <0x1388>;
+			oplus,quick_mode_gain_support;
+			qcom,vooc_show_ui_soc_decimal;
+			qcom,ui_soc_decimal_speedmin = <0x14>;
+			qcom,otg_scheme = <0x00>;
+			qcom,otg_boost_src = <0x00>;
+			oplus,pps_ops = "cp-sc8571";
+			oplus,pps_support_type = <0x02>;
+			oplus,pps_support_third = <0x00>;
+			qcom,smart_chg_bcc_support;
+			oplus,pps_warm_allow_vol = <0xfa0>;
+			oplus,pps_warm_allow_soc = <0x32>;
+			oplus,pps_strategy_normal_current = <0x1f40>;
+			oplus,pps_over_high_or_low_current = <0x1f40>;
+			oplus,pps_timeout_third = <0x2a30>;
+			oplus,pps_timeout_oplus = <0x2a30>;
+			oplus,pps_ibat_over_third = <0xfa0>;
+			oplus,pps_ibat_over_oplus = <0x4268>;
+			oplus,pps_full_cool_sw_vbat = <0x114e>;
+			oplus,pps_full_normal_sw_vbat = <0x11a8>;
+			oplus,pps_full_normal_hw_vbat = <0x11b2>;
+			oplus,pps_full_ffc_vbat = <0x1167>;
+			oplus,pps_full_warm_vbat = <0x1022>;
+			oplus,pps_full_cool_sw_vbat_third = <0x114e>;
+			oplus,pps_full_normal_sw_vbat_third = <0x114e>;
+			oplus,pps_full_normal_hw_vbat_third = <0x1158>;
+			oplus,pps_bcc_max_curr = <0x3a98>;
+			oplus,pps_bcc_min_curr = <0x3e8>;
+			oplus,pps_bcc_exit_curr = <0x3e8>;
+			oplus,pps_switch_soc_v2 = <0x5f>;
+			oplus,pps_switch_power_v2 = <0x0a>;
+			oplus,pps_switch_soc_v3 = <0x00>;
+			oplus,pps_switch_power_v3 = <0x0a>;
+			oplus,pps_r_default = <0x78 0x0a 0x0a 0x0f 0x0f 0x0f 0x0f>;
+			oplus,pps_rmos_mohm = <0x04>;
+			oplus,pps_r_limit = <0x118 0xc8 0x8c 0x5a 0x32>;
+			oplus,pps_strategy_batt_high_temp = <0x1a9 0x1ae 0x1b3 0x190 0x19f 0x1a4>;
+			oplus,pps_strategy_high_current = <0x1f40 0x1f40 0x1f40 0x1f40 0x1f40 0x1f40>;
+			oplus,pps_charge_strategy_soc = <0x00 0x0f 0x23 0x37 0x4b 0x55 0x5f>;
+			oplus,pps_charge_strategy_temp = <0x00 0x32 0x78 0xc8 0x15e 0x1b8 0x1fe>;
+			oplus,pps_low_curr_full_strategy_temp = <0x78 0xc8 0x15e 0x1b8>;
+
+			pps_charge_third_strategy {
+
+				strategy_soc_range_min {
+					strategy_temp_little_cold = <0x2af8 0x1054 0x3e8 0x00 0x00 0x2af8 0x1144 0x2ee 0x00 0x00 0x2af8 0x114e 0x1f4 0x01 0x00>;
+					strategy_temp_cool = <0x2af8 0x1054 0x4e2 0x00 0x00 0x2af8 0x1144 0x3e8 0x00 0x00 0x2af8 0x1144 0x2bc 0x00 0x00 0x2af8 0x114e 0x1f4 0x01 0x00>;
+					strategy_temp_little_cool = <0x2af8 0x1144 0x5dc 0x00 0x00 0x2af8 0x1144 0x546 0x00 0x00 0x2af8 0x1144 0x4b0 0x00 0x00 0x2af8 0x1144 0x41a 0x00 0x00 0x2af8 0x114e 0x352 0x01 0x00>;
+					strategy_temp_normal_low = <0x2af8 0x1144 0x5dc 0x00 0x00 0x2af8 0x1144 0x546 0x00 0x00 0x2af8 0x1144 0x4b0 0x00 0x00 0x2af8 0x1144 0x41a 0x00 0x00 0x2af8 0x114e 0x352 0x01 0x00>;
+					strategy_temp_normal_high = <0x2af8 0x1144 0x5dc 0x00 0x00 0x2af8 0x1144 0x546 0x00 0x00 0x2af8 0x1144 0x4b0 0x00 0x00 0x2af8 0x1144 0x41a 0x00 0x00 0x2af8 0x114e 0x384 0x01 0x00>;
+					strategy_temp_warm = <0x2af8 0x1022 0x258 0x01 0x00>;
+				};
+
+				strategy_soc_range_low {
+					strategy_temp_little_cold = <0x2af8 0x1054 0x3e8 0x00 0x00 0x2af8 0x1144 0x2ee 0x00 0x00 0x2af8 0x114e 0x1f4 0x01 0x00>;
+					strategy_temp_cool = <0x2af8 0x1054 0x4e2 0x00 0x00 0x2af8 0x1144 0x3e8 0x00 0x00 0x2af8 0x1144 0x2bc 0x00 0x00 0x2af8 0x114e 0x1f4 0x01 0x00>;
+					strategy_temp_little_cool = <0x2af8 0x1144 0x5dc 0x00 0x00 0x2af8 0x1144 0x546 0x00 0x00 0x2af8 0x1144 0x4b0 0x00 0x00 0x2af8 0x1144 0x41a 0x00 0x00 0x2af8 0x114e 0x352 0x01 0x00>;
+					strategy_temp_normal_low = <0x2af8 0x1144 0x5dc 0x00 0x00 0x2af8 0x1144 0x546 0x00 0x00 0x2af8 0x1144 0x4b0 0x00 0x00 0x2af8 0x1144 0x41a 0x00 0x00 0x2af8 0x114e 0x352 0x01 0x00>;
+					strategy_temp_normal_high = <0x2af8 0x1144 0x5dc 0x00 0x00 0x2af8 0x1144 0x546 0x00 0x00 0x2af8 0x1144 0x4b0 0x00 0x00 0x2af8 0x1144 0x41a 0x00 0x00 0x2af8 0x114e 0x384 0x01 0x00>;
+					strategy_temp_warm = <0x2af8 0x1022 0x258 0x01 0x00>;
+				};
+
+				strategy_soc_range_mid_low {
+					strategy_temp_little_cold = <0x2af8 0x1054 0x3e8 0x00 0x00 0x2af8 0x1144 0x2ee 0x00 0x00 0x2af8 0x114e 0x1f4 0x01 0x00>;
+					strategy_temp_cool = <0x2af8 0x1054 0x4e2 0x00 0x00 0x2af8 0x1144 0x3e8 0x00 0x00 0x2af8 0x1144 0x2bc 0x00 0x00 0x2af8 0x114e 0x1f4 0x01 0x00>;
+					strategy_temp_little_cool = <0x2af8 0x1144 0x5dc 0x00 0x00 0x2af8 0x1144 0x546 0x00 0x00 0x2af8 0x1144 0x4b0 0x00 0x00 0x2af8 0x1144 0x41a 0x00 0x00 0x2af8 0x114e 0x352 0x01 0x00>;
+					strategy_temp_normal_low = <0x2af8 0x1144 0x5dc 0x00 0x00 0x2af8 0x1144 0x546 0x00 0x00 0x2af8 0x1144 0x4b0 0x00 0x00 0x2af8 0x1144 0x41a 0x00 0x00 0x2af8 0x114e 0x352 0x01 0x00>;
+					strategy_temp_normal_high = <0x2af8 0x1144 0x5dc 0x00 0x00 0x2af8 0x1144 0x546 0x00 0x00 0x2af8 0x1144 0x4b0 0x00 0x00 0x2af8 0x1144 0x41a 0x00 0x00 0x2af8 0x114e 0x384 0x01 0x00>;
+					strategy_temp_warm = <0x2af8 0x1022 0x258 0x01 0x00>;
+				};
+
+				strategy_soc_range_mid {
+					strategy_temp_little_cold = <0x2af8 0x1144 0x2bc 0x00 0x00 0x2af8 0x114e 0x1f4 0x01 0x00>;
+					strategy_temp_cool = <0x2af8 0x1144 0x3e8 0x00 0x00 0x2af8 0x1144 0x2bc 0x00 0x00 0x2af8 0x114e 0x1f4 0x01 0x00>;
+					strategy_temp_little_cool = <0x2af8 0x1144 0x5dc 0x00 0x00 0x2af8 0x1144 0x546 0x00 0x00 0x2af8 0x1144 0x4b0 0x00 0x00 0x2af8 0x1144 0x41a 0x00 0x00 0x2af8 0x114e 0x352 0x01 0x00>;
+					strategy_temp_normal_low = <0x2af8 0x1144 0x5dc 0x00 0x00 0x2af8 0x1144 0x546 0x00 0x00 0x2af8 0x1144 0x4b0 0x00 0x00 0x2af8 0x1144 0x41a 0x00 0x00 0x2af8 0x114e 0x352 0x01 0x00>;
+					strategy_temp_normal_high = <0x2af8 0x1144 0x5dc 0x00 0x00 0x2af8 0x1144 0x546 0x00 0x00 0x2af8 0x1144 0x4b0 0x00 0x00 0x2af8 0x1144 0x41a 0x00 0x00 0x2af8 0x114e 0x384 0x01 0x00>;
+					strategy_temp_warm = <0x2af8 0x1022 0x258 0x01 0x00>;
+				};
+
+				strategy_soc_range_mid_high {
+					strategy_temp_little_cold = <0x2af8 0x1144 0x2bc 0x00 0x00 0x2af8 0x114e 0x1f4 0x01 0x00>;
+					strategy_temp_cool = <0x2af8 0x1144 0x3e8 0x00 0x00 0x2af8 0x1144 0x2bc 0x00 0x00 0x2af8 0x114e 0x1f4 0x01 0x00>;
+					strategy_temp_little_cool = <0x2af8 0x1144 0x5dc 0x00 0x00 0x2af8 0x1144 0x546 0x00 0x00 0x2af8 0x1144 0x4b0 0x00 0x00 0x2af8 0x1144 0x41a 0x00 0x00 0x2af8 0x114e 0x352 0x01 0x00>;
+					strategy_temp_normal_low = <0x2af8 0x1144 0x5dc 0x00 0x00 0x2af8 0x1144 0x546 0x00 0x00 0x2af8 0x1144 0x4b0 0x00 0x00 0x2af8 0x1144 0x41a 0x00 0x00 0x2af8 0x114e 0x352 0x01 0x00>;
+					strategy_temp_normal_high = <0x2af8 0x1144 0x5dc 0x00 0x00 0x2af8 0x1144 0x546 0x00 0x00 0x2af8 0x1144 0x4b0 0x00 0x00 0x2af8 0x1144 0x41a 0x00 0x00 0x2af8 0x114e 0x384 0x01 0x00>;
+					strategy_temp_warm = <0x2af8 0x1022 0x258 0x01 0x00>;
+				};
+
+				strategy_soc_range_high {
+					strategy_temp_little_cold = <0x2af8 0x114e 0x1f4 0x01 0x00>;
+					strategy_temp_cool = <0x2af8 0x114e 0x1f4 0x01 0x00>;
+					strategy_temp_little_cool = <0x2af8 0x1144 0x44c 0x00 0x00 0x2af8 0x114e 0x352 0x01 0x00>;
+					strategy_temp_normal_low = <0x2af8 0x1144 0x578 0x00 0x00 0x2af8 0x1144 0x4b0 0x00 0x00 0x2af8 0x1144 0x41a 0x00 0x00 0x2af8 0x114e 0x352 0x01 0x00>;
+					strategy_temp_normal_high = <0x2af8 0x1144 0x578 0x00 0x00 0x2af8 0x1144 0x4b0 0x00 0x00 0x2af8 0x1144 0x41a 0x00 0x00 0x2af8 0x114e 0x352 0x01 0x00>;
+					strategy_temp_warm = <0x2af8 0x1022 0x258 0x01 0x00>;
+				};
+			};
+
+			pps_charge_oplus_strategy {
+		strategy_soc_range_min {
+			strategy_temp_little_cold =	<11000 4180 1100 0 0
+							 11000 4420 750 0 0
+							 11000 4460 500 1 0>;
+			strategy_temp_cool =		<11000 4180 1350 0 0
+							 11000 4420 1100 0 0
+							 11000 4420 900 0 0
+							 11000 4420 700 0 0
+							 11000 4460 500 1 0>;
+			strategy_temp_little_cool =	<20000 4250 4000 0 0
+							 20000 4480 3000 0 0
+							 20000 4480 2700 0 0
+							 20000 4480 2400 0 0
+							 20000 4520 2000 0 0
+							 20000 4520 1900 0 0
+							 20000 4520 1800 0 0
+							 20000 4520 1700 0 0
+							 20000 4520 1600 0 0
+							 20000 4520 1500 0 0
+							 20000 4520 1400 0 0
+							 20000 4520 1300 0 0
+							 20000 4520 1200 0 0
+							 20000 4520 1100 0 0
+							 20000 4520 1000 0 0
+							 20000 4520 750 1 0>;
+			strategy_temp_normal_low =	<20000 4180 7500 0 0
+							 20000 4230 6000 0 0
+							 20000 4280 4000 0 0
+							 20000 4280 3700 0 0
+							 20000 4280 3400 0 0
+							 20000 4480 3300 0 0
+							 20000 4480 3000 0 0
+							 20000 4480 2700 0 0
+							 20000 4480 2400 0 0
+							 20000 4520 2300 0 0
+							 20000 4520 2200 0 0
+							 20000 4520 2100 0 0
+							 20000 4520 2000 0 0
+							 20000 4520 1900 0 0
+							 20000 4520 1800 0 0
+							 20000 4520 1700 0 0
+							 20000 4520 1600 0 0
+							 20000 4520 1500 0 0
+							 20000 4520 1400 0 0
+							 20000 4520 1300 0 0
+							 20000 4520 1200 0 0
+							 20000 4520 1100 0 0
+							 20000 4520 1000 0 0
+							 20000 4520 900 0 0
+							 20000 4520 800 0 0
+							 20000 4520 750 1 0>;
+			strategy_temp_normal_high =	<20000 4180 7500 0 0
+							 20000 4230 6000 0 0
+							 20000 4280 4000 0 0
+							 20000 4280 3700 0 0
+							 20000 4280 3400 0 0
+							 20000 4480 3300 0 0
+							 20000 4480 3000 0 0
+							 20000 4480 2700 0 0
+							 20000 4480 2400 0 0
+							 20000 4520 2300 0 0
+							 20000 4520 2200 0 0
+							 20000 4520 2100 0 0
+							 20000 4520 2000 0 0
+							 20000 4520 1900 0 0
+							 20000 4520 1800 0 0
+							 20000 4520 1700 0 0
+							 20000 4520 1600 0 0
+							 20000 4520 1500 0 0
+							 20000 4520 1400 0 0
+							 20000 4520 1300 0 0
+							 20000 4520 1200 0 0
+							 20000 4520 1100 0 0
+							 20000 4520 1000 0 0
+							 20000 4520 950 1 0>;
+			strategy_temp_warm =		<11000 4130 600 1 0>;
+		};
+		strategy_soc_range_low {
+			strategy_temp_little_cold =	<11000 4180 1100 0 0
+							 11000 4420 750 0 0
+							 11000 4460 500 1 0>;
+			strategy_temp_cool =		<11000 4180 1350 0 0
+							 11000 4420 1100 0 0
+							 11000 4420 900 0 0
+							 11000 4420 700 0 0
+							 11000 4460 500 1 0>;
+			strategy_temp_little_cool =	<20000 4250 4000 0 0
+							 20000 4480 3000 0 0
+							 20000 4480 2700 0 0
+							 20000 4480 2400 0 0
+							 20000 4520 2000 0 0
+							 20000 4520 1900 0 0
+							 20000 4520 1800 0 0
+							 20000 4520 1700 0 0
+							 20000 4520 1600 0 0
+							 20000 4520 1500 0 0
+							 20000 4520 1400 0 0
+							 20000 4520 1300 0 0
+							 20000 4520 1200 0 0
+							 20000 4520 1100 0 0
+							 20000 4520 1000 0 0
+							 20000 4520 750 1 0>;
+			strategy_temp_normal_low =	<20000 4230 6000 0 0
+							 20000 4280 4000 0 0
+							 20000 4280 3700 0 0
+							 20000 4280 3400 0 0
+							 20000 4480 3300 0 0
+							 20000 4480 3000 0 0
+							 20000 4480 2700 0 0
+							 20000 4480 2400 0 0
+							 20000 4520 2300 0 0
+							 20000 4520 2200 0 0
+							 20000 4520 2100 0 0
+							 20000 4520 2000 0 0
+							 20000 4520 1900 0 0
+							 20000 4520 1800 0 0
+							 20000 4520 1700 0 0
+							 20000 4520 1600 0 0
+							 20000 4520 1500 0 0
+							 20000 4520 1400 0 0
+							 20000 4520 1300 0 0
+							 20000 4520 1200 0 0
+							 20000 4520 1100 0 0
+							 20000 4520 1000 0 0
+							 20000 4520 900 0 0
+							 20000 4520 800 0 0
+							 20000 4520 750 1 0>;
+			strategy_temp_normal_high =	<20000 4230 6000 0 0
+							 20000 4280 4000 0 0
+							 20000 4280 3700 0 0
+							 20000 4280 3400 0 0
+							 20000 4480 3300 0 0
+							 20000 4480 3000 0 0
+							 20000 4480 2700 0 0
+							 20000 4480 2400 0 0
+							 20000 4520 2300 0 0
+							 20000 4520 2200 0 0
+							 20000 4520 2100 0 0
+							 20000 4520 2000 0 0
+							 20000 4520 1900 0 0
+							 20000 4520 1800 0 0
+							 20000 4520 1700 0 0
+							 20000 4520 1600 0 0
+							 20000 4520 1500 0 0
+							 20000 4520 1400 0 0
+							 20000 4520 1300 0 0
+							 20000 4520 1200 0 0
+							 20000 4520 1100 0 0
+							 20000 4520 1000 0 0
+							 20000 4520 950 1 0>;
+			strategy_temp_warm =		<11000 4130 600 1 0>;
+		};
+		strategy_soc_range_mid_low {
+			strategy_temp_little_cold =	<11000 4180 1100 0 0
+							 11000 4420 750 0 0
+							 11000 4460 500 1 0>;
+			strategy_temp_cool =		<11000 4180 1350 0 0
+							 11000 4420 1100 0 0
+							 11000 4420 900 0 0
+							 11000 4420 700 0 0
+							 11000 4460 500 1 0>;
+			strategy_temp_little_cool =	<20000 4480 3000 0 0
+							 20000 4480 2700 0 0
+							 20000 4480 2400 0 0
+							 20000 4520 2000 0 0
+							 20000 4520 1900 0 0
+							 20000 4520 1800 0 0
+							 20000 4520 1700 0 0
+							 20000 4520 1600 0 0
+							 20000 4520 1500 0 0
+							 20000 4520 1400 0 0
+							 20000 4520 1300 0 0
+							 20000 4520 1200 0 0
+							 20000 4520 1100 0 0
+							 20000 4520 1000 0 0
+							 20000 4520 750 1 0>;
+			strategy_temp_normal_low =	<20000 4280 4000 0 0
+							 20000 4280 3700 0 0
+							 20000 4280 3400 0 0
+							 20000 4480 3300 0 0
+							 20000 4480 3000 0 0
+							 20000 4480 2700 0 0
+							 20000 4480 2400 0 0
+							 20000 4520 2300 0 0
+							 20000 4520 2200 0 0
+							 20000 4520 2100 0 0
+							 20000 4520 2000 0 0
+							 20000 4520 1900 0 0
+							 20000 4520 1800 0 0
+							 20000 4520 1700 0 0
+							 20000 4520 1600 0 0
+							 20000 4520 1500 0 0
+							 20000 4520 1400 0 0
+							 20000 4520 1300 0 0
+							 20000 4520 1200 0 0
+							 20000 4520 1100 0 0
+							 20000 4520 1000 0 0
+							 20000 4520 900 0 0
+							 20000 4520 800 0 0
+							 20000 4520 750 1 0>;
+			strategy_temp_normal_high =	<20000 4280 4000 0 0
+							 20000 4280 3700 0 0
+							 20000 4280 3400 0 0
+							 20000 4480 3300 0 0
+							 20000 4480 3000 0 0
+							 20000 4480 2700 0 0
+							 20000 4480 2400 0 0
+							 20000 4520 2300 0 0
+							 20000 4520 2200 0 0
+							 20000 4520 2100 0 0
+							 20000 4520 2000 0 0
+							 20000 4520 1900 0 0
+							 20000 4520 1800 0 0
+							 20000 4520 1700 0 0
+							 20000 4520 1600 0 0
+							 20000 4520 1500 0 0
+							 20000 4520 1400 0 0
+							 20000 4520 1300 0 0
+							 20000 4520 1200 0 0
+							 20000 4520 1100 0 0
+							 20000 4520 1000 0 0
+							 20000 4520 950 1 0>;
+			strategy_temp_warm =		<11000 4130 600 1 0>;
+		};
+		strategy_soc_range_mid {
+			strategy_temp_little_cold =	<11000 4420 750 0 0
+							 11000 4460 500 1 0>;
+			strategy_temp_cool =		<11000 4420 1000 0 0
+							 11000 4420 800 0 0
+							 11000 4420 600 0 0
+							 11000 4460 500 1 0>;
+			strategy_temp_little_cool =	<20000 4480 2400 0 0
+							 20000 4520 2000 0 0
+							 20000 4520 1900 0 0
+							 20000 4520 1800 0 0
+							 20000 4520 1700 0 0
+							 20000 4520 1600 0 0
+							 20000 4520 1500 0 0
+							 20000 4520 1400 0 0
+							 20000 4520 1300 0 0
+							 20000 4520 1200 0 0
+							 20000 4520 1100 0 0
+							 20000 4520 1000 0 0
+							 20000 4520 750 1 0>;
+			strategy_temp_normal_low =	<20000 4480 3300 0 0
+							 20000 4480 3000 0 0
+							 20000 4480 2700 0 0
+							 20000 4480 2400 0 0
+							 20000 4520 2300 0 0
+							 20000 4520 2200 0 0
+							 20000 4520 2100 0 0
+							 20000 4520 2000 0 0
+							 20000 4520 1900 0 0
+							 20000 4520 1800 0 0
+							 20000 4520 1700 0 0
+							 20000 4520 1600 0 0
+							 20000 4520 1500 0 0
+							 20000 4520 1400 0 0
+							 20000 4520 1300 0 0
+							 20000 4520 1200 0 0
+							 20000 4520 1100 0 0
+							 20000 4520 1000 0 0
+							 20000 4520 900 0 0
+							 20000 4520 800 0 0
+							 20000 4520 750 1 0>;
+			strategy_temp_normal_high =	<20000 4480 3300 0 0
+							 20000 4480 3000 0 0
+							 20000 4480 2700 0 0
+							 20000 4480 2400 0 0
+							 20000 4520 2300 0 0
+							 20000 4520 2200 0 0
+							 20000 4520 2100 0 0
+							 20000 4520 2000 0 0
+							 20000 4520 1900 0 0
+							 20000 4520 1800 0 0
+							 20000 4520 1700 0 0
+							 20000 4520 1600 0 0
+							 20000 4520 1500 0 0
+							 20000 4520 1400 0 0
+							 20000 4520 1300 0 0
+							 20000 4520 1200 0 0
+							 20000 4520 1100 0 0
+							 20000 4520 1000 0 0
+							 20000 4520 950 1 0>;
+			strategy_temp_warm =		<11000 4130 600 1 0>;
+		};
+		strategy_soc_range_mid_high {
+			strategy_temp_little_cold =	<11000 4420 750 0 0
+							 11000 4460 500 1 0>;
+			strategy_temp_cool =		<11000 4420 1000 0 0
+							 11000 4420 800 0 0
+							 11000 4420 600 0 0
+							 11000 4460 500 1 0>;
+			strategy_temp_little_cool =	<20000 4480 1550 0 0
+							 20000 4480 1450 0 0
+							 20000 4520 1400 0 0
+							 20000 4520 1300 0 0
+							 20000 4520 1200 0 0
+							 20000 4520 1100 0 0
+							 20000 4520 1000 0 0
+							 20000 4520 900 0 0
+							 20000 4520 800 0 0
+							 20000 4520 750 1 0>;
+			strategy_temp_normal_low =	<20000 4520 2300 0 0
+							 20000 4520 2200 0 0
+							 20000 4520 2100 0 0
+							 20000 4520 2000 0 0
+							 20000 4520 1900 0 0
+							 20000 4520 1800 0 0
+							 20000 4520 1700 0 0
+							 20000 4520 1600 0 0
+							 20000 4520 1500 0 0
+							 20000 4520 1400 0 0
+							 20000 4520 1300 0 0
+							 20000 4520 1200 0 0
+							 20000 4520 1100 0 0
+							 20000 4520 1000 0 0
+							 20000 4520 900 0 0
+							 20000 4520 800 0 0
+							 20000 4520 750 1 0>;
+			strategy_temp_normal_high =	<20000 4520 2300 0 0
+							 20000 4520 2200 0 0
+							 20000 4520 2100 0 0
+							 20000 4520 2000 0 0
+							 20000 4520 1900 0 0
+							 20000 4520 1800 0 0
+							 20000 4520 1700 0 0
+							 20000 4520 1600 0 0
+							 20000 4520 1500 0 0
+							 20000 4520 1400 0 0
+							 20000 4520 1300 0 0
+							 20000 4520 1200 0 0
+							 20000 4520 1100 0 0
+							 20000 4520 1000 0 0
+							 20000 4520 950 1 0>;
+			strategy_temp_warm =		<11000 4130 600 1 0>;
+		};
+		strategy_soc_range_high {
+			strategy_temp_little_cold =	<11000 4460 500 1 0>;
+			strategy_temp_cool =		<11000 4460 500 1 0>;
+			strategy_temp_little_cool =	<11000 4520 1200 0 0
+							 11000 4520 1100 0 0
+							 11000 4520 1000 0 0
+							 11000 4520 900 0 0
+							 11000 4520 800 0 0
+							 11000 4520 750 1 0>;
+			strategy_temp_normal_low =	<20000 4520 1500 0 0
+							 20000 4520 1400 0 0
+							 20000 4520 1300 0 0
+							 20000 4520 1200 0 0
+							 20000 4520 1100 0 0
+							 20000 4520 1000 0 0
+							 20000 4520 900 0 0
+							 20000 4520 800 0 0
+							 20000 4520 750 1 0>;
+			strategy_temp_normal_high =	<20000 4520 1600 0 0
+							 20000 4520 1500 0 0
+							 20000 4520 1400 0 0
+							 20000 4520 1300 0 0
+							 20000 4520 1200 0 0
+							 20000 4520 1100 0 0
+							 20000 4520 1000 0 0
+							 20000 4520 950 1 0>;
+			strategy_temp_warm =		<11000 4130 600 1 0>;
+		};
+	};
+
+			pps_charge_low_curr_full {
+				strategy_temp_little_cool = <0x5dc 0x11a8 0x00 0x578 0x11a3 0x00 0x4b0 0x1194 0x00 0x3e8 0x118a 0x00 0x320 0x1180 0x01>;
+				strategy_temp_normal_low = <0x5dc 0x11a8 0x00 0x578 0x11a3 0x00 0x4b0 0x1194 0x00 0x3e8 0x118a 0x00 0x320 0x1180 0x01>;
+				strategy_temp_normal_high = <0x640 0x11a8 0x00 0x5dc 0x11a3 0x00 0x514 0x1194 0x00 0x44c 0x118a 0x00 0x384 0x1180 0x01>;
+			};
+		
+	};
+};
+
+&pm8350_gpios {
+	cape_charger_ntc: charger-ntc-state {
+		pins = "gpio2", "gpio3", "gpio5";
+		function = "normal";
+		bias-high-impedance;
+	};
+};
+
+&pm8350c_gpios {
+	cape_dischg_enable: charger-dischg-enable-state {
+		pins = "gpio9";
+		function = "normal";
+		bias-disable;
+		power-source = <0>;
+		qcom,drive-strength = <3>;
+		output-high;
+	};
+
+	cape_dischg_disable: charger-dischg-disable-state {
+		pins = "gpio9";
+		function = "normal";
+		bias-disable;
+		power-source = <0>;
+		qcom,drive-strength = <3>;
+		output-low;
+	};
+};
+
+&pmk8350_vadc {
+	usb-temp@14a {
+		reg = <PM8350_ADC7_GPIO1_100K_PU(1)>;
+		label = "usb_temp_adc";
+		qcom,pre-scaling = <1 1>;
+		qcom,ratiometric;
+		qcom,hw-settle-time = <200>;
+		qcom,scale-fn-type = <5>;
+	};
+
+	usb-supplementary-temp@14b {
+		reg = <PM8350_ADC7_GPIO2_100K_PU(1)>;
+		label = "usb_supplementary_temp_adc";
+		qcom,pre-scaling = <1 1>;
+		qcom,ratiometric;
+		qcom,hw-settle-time = <200>;
+		qcom,scale-fn-type = <5>;
+	};
+
+	subboard-temp@14d {
+		reg = <PM8350_ADC7_GPIO4_100K_PU(1)>;
+		label = "subboard_temp_adc";
+		qcom,pre-scaling = <1 1>;
+		qcom,ratiometric;
+		qcom,hw-settle-time = <200>;
+		qcom,scale-fn-type = <5>;
+	};
+};
+
+&soc {
+	oplus_adsp_voocphy: oplus,adsp-voocphy {
+		compatible = "oplus,adsp-voocphy";
+	};
+
+	oplus_track_charge: oplus,track-charge {
+		compatible = "oplus,track-charge";
+		track,fast_chg_break_t_thd = <1000>;
+		track,general_chg_break_t_thd = <200>;
+		track,voocphy_type = <1>;
+		track,wired_max_power = <150000>;
+		track,wired_fast_chg_scheme = <0>;
+	};
+};
+
+&i2c1 {
+	status = "okay";
+	clock-frequency = <400000>;
+
+	sc8571_master: sc8571-master@65 {
+		status = "okay";
+		compatible = "oplus,sc8571-master";
+		reg = <0x65>;
+		qcom,ucp_gpio = <&tlmm 66 GPIO_ACTIVE_HIGH>;
+		pinctrl-names = "ucp_int_active", "ucp_int_sleep";
+		pinctrl-0 = <&cape_ucp_active>;
+		pinctrl-1 = <&cape_ucp_sleep>;
+	};
+
+	sc8571_slave: sc8571-slave@67 {
+		status = "okay";
+		compatible = "oplus,sc8571-slave";
+		reg = <0x67>;
+	};
+};
+
+&tlmm {
+	cape_ucp_active: cape-ucp-active-state {
+		pins = "gpio66";
+		function = "gpio";
+		drive-strength = <2>;
+		bias-disable;
+		input-enable;
+	};
+	cape_ucp_sleep: cape-ucp-sleep-state {
+		pins = "gpio66";
+		function = "gpio";
+		drive-strength = <2>;
+		bias-disable;
+		input-enable;
+	};
+};
