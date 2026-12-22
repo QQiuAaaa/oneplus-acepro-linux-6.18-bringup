@@ -1,0 +1,41 @@
+/*
+ * Key Device Tree fixes applied to OnePlus Ace Pro (PGP110 / SM8475 / cape)
+ * for Linux 6.18.39 + Android 17 (ColorOS 17 PYB110_17.0.2.301):
+ *
+ * 1. TERT_MI2S pinmux alignment with mainline pinctrl-sm8450.c:
+ *    Downstream pinctrl-cape.c swapped gpio122/gpio123 function names relative to
+ *    mainline pinctrl-sm8450.c (both use hardware mux selector 1).
+ */
+tert_mi2s_ws_active {
+    pins = "gpio122";
+    function = "mi2s2_data0";
+    drive-strength = <0x08>;
+    bias-disable;
+};
+
+tert_mi2s_sd0_active {
+    pins = "gpio123";
+    function = "mi2s2_ws";
+    drive-strength = <0x08>;
+    bias-disable;
+};
+
+/*
+ * 2. PM8350C 4-channel Flash/Torch LED (mainline leds-qcom-flash.ko):
+ *    All 4 channels enabled to match stock led_switch_2 (led-mask = 0x0f).
+ */
+led-controller@ee00 {
+    compatible = "qcom,pm8350c-flash-led", "qcom,spmi-flash-led";
+    reg = <0xee00>;
+    status = "okay";
+
+    led-0 {
+        function = "flash";
+        color = <0x00>;
+        led-sources = <0x01 0x02 0x03 0x04>;
+        led-max-microamp = <0x493e0>;
+        flash-max-microamp = <0x16e360>;
+        flash-max-timeout-us = <0x138800>;
+        linux,default-trigger = "cam-flash-torch";
+    };
+};

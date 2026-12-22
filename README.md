@@ -84,3 +84,22 @@ git clone https://github.com/Shuaige77791/oneplus-acepro-linux-6.18-bringup.git
 ---
 
 *Archived on 2026-12-14. Good luck & have fun hacking!*
+
+
+---
+
+## 后续推进：ColorOS 17 硬件补全（[`android17-bringup/`](android17-bringup/)）
+
+在原作者封存的基础上，基于 ColorOS 17 (`PYB110_17.0.2.301`) 继续推进并实机验证：
+
+| 模块 | 状态 | 关键修复 |
+| --- | --- | --- |
+| 扬声器外放（AudioReach + 双 TFA9874） | ✅ 正常 | `card_state` 0666、音频 ION 32-bit DMA 掩码、FastRPC `gcinfo[0].rhvm={22,37}`、6.18 `dummy_dma_open` 缺陷绕过、`gpio122/123` MI2S 引脚功能名修正 |
+| 蓝牙耳机音频 | ✅ 正常 | SW A2DP（`audio.bluetooth.default.so`）+ 关闭 A2DP/LE Audio offload |
+| 闪光灯 / 手电筒 | ✅ 正常 | DTB 4 通道 `led-sources`、手电 4 档电流缩放、`CAM_FLUSH_REQ` |
+| 屏幕亮度调节 | ✅ 正常 | 双背光节点 `ae94000.dsi.0` + `panel0-backlight`，13-bit→12-bit 亮度曲线线性化 |
+| 原生 / 第三方 / 工程相机 | ✅ 正常 | `camera.qcom.so` 单指令全局 SWFD 补丁（KernelSU 开机挂载） |
+| 指纹 / NFC / 传感器 / 视频硬解 / Wi-Fi / 马达 | ✅ 正常 | — |
+| 人脸录入 | ⚠️ 已知问题 | 人脸服务开机卡在 `FaceInternalCleanupClient(userId=999)` |
+
+详见 [`android17-bringup/README.md`](android17-bringup/README.md) 与 [`android17-bringup/docs/BRINGUP_LOG.md`](android17-bringup/docs/BRINGUP_LOG.md)。
