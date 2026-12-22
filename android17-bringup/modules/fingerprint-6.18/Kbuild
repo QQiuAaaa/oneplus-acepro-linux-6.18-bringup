@@ -1,0 +1,4 @@
+ccflags-y += -DQCOM_PLATFORM -DCONFIG_OPLUS_FINGERPRINT_GKI_ENABLE=1 -I/var/tmp/cape-peripherals-6.18/fp/compat -I/var/tmp/cape-peripherals-6.18/fp -I/var/tmp/cape-peripherals-6.18/fp/include -include /var/tmp/cape-peripherals-6.18/fp/compat/fp_618_compat.h -Wno-error -Wno-missing-prototypes -Wno-unused-function -Wno-unused-variable -Wno-implicit-fallthrough
+obj-m += oplus_fp_common.o
+obj-m += uff_fp_driver.o
+uff_fp_driver-y := fp_driver.o fp_platform.o fingerprint_event.o fp_health.o fp_netlink.o

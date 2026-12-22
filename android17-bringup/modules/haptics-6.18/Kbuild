@@ -1,0 +1,2 @@
+obj-m := qpnp-pbs.o qcom-hv-haptics.o
+ccflags-y += -I/var/tmp/haptics_618_build/inc -DCONFIG_QPNP_PBS=1 -DCONFIG_INPUT_QCOM_HV_HAPTICS=1 -Wno-missing-prototypes -Wno-unused-function -Wno-unused-variable -Wno-format

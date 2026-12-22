@@ -1,0 +1,5 @@
+UBSAN_SANITIZE := n
+obj-m := frpc-adsprpc.o
+frpc-adsprpc-objs := adsprpc.o
+ccflags-y += -I/var/tmp/adsprpc-6.18/inc -I/var/tmp/adsprpc-6.18/inc/uapi -I/var/tmp/adsprpc-6.18/src -include /var/tmp/adsprpc-6.18/inc/compat_adsprpc.h -UCONFIG_COMPAT -Wno-unused-function -Wno-unused-variable -Wno-missing-prototypes -Wno-format -Wno-implicit-fallthrough
+ccflags-y += -fno-sanitize=bounds -fno-sanitize=array-bounds -fstrict-flex-arrays=0

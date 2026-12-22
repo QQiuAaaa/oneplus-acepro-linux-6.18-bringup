@@ -88,18 +88,23 @@ git clone https://github.com/Shuaige77791/oneplus-acepro-linux-6.18-bringup.git
 
 ---
 
-## 后续推进：ColorOS 17 硬件补全（[`android17-bringup/`](android17-bringup/)）
+## 后续推进：ColorOS 17 全硬件补全（[`android17-bringup/`](android17-bringup/)）
 
-在原作者封存的基础上，基于 ColorOS 17 (`PYB110_17.0.2.301`) 继续推进并实机验证：
+在原作者封存的基础上，基于 ColorOS 17 (`PYB110_17.0.2.301`) 继续推进并实机验证，**所有 12 套外置内核模块源码、内核 tree diff、实机完整 DTB、构建脚本与 KernelSU 持久化脚本均已归档至 [`android17-bringup/`](android17-bringup/)**：
 
-| 模块 | 状态 | 关键修复 |
+| 模块 | 状态 | 对应源码 / 关键修复 |
 | --- | --- | --- |
-| 扬声器外放（AudioReach + 双 TFA9874） | ✅ 正常 | `card_state` 0666、音频 ION 32-bit DMA 掩码、FastRPC `gcinfo[0].rhvm={22,37}`、6.18 `dummy_dma_open` 缺陷绕过、`gpio122/123` MI2S 引脚功能名修正 |
-| 蓝牙耳机音频 | ✅ 正常 | SW A2DP（`audio.bluetooth.default.so`）+ 关闭 A2DP/LE Audio offload |
-| 闪光灯 / 手电筒 | ✅ 正常 | DTB 4 通道 `led-sources`、手电 4 档电流缩放、`CAM_FLUSH_REQ` |
-| 屏幕亮度调节 | ✅ 正常 | 双背光节点 `ae94000.dsi.0` + `panel0-backlight`，13-bit→12-bit 亮度曲线线性化 |
-| 原生 / 第三方 / 工程相机 | ✅ 正常 | `camera.qcom.so` 单指令全局 SWFD 补丁（KernelSU 开机挂载） |
-| 指纹 / NFC / 传感器 / 视频硬解 / Wi-Fi / 马达 | ✅ 正常 | — |
+| Wi-Fi (`ath11k` / WCN6855) | ✅ 正常 | `modules/wifi-ctrl-6.18/` (`cape_wifi_ctrl.ko`) + `qrtr-mhi.ko` + 固件 SELinux 标签 |
+| 蓝牙控制面 + 蓝牙耳机音频 | ✅ 正常 | `hci_uart` + `qca` 固件；SW A2DP (`audio.bluetooth.default.so`) + 关闭 offload |
+| NFC | ✅ 正常 | `modules/nfc-6.18/` (`oplus_nfc.ko`) + DTB 节点 |
+| 屏下指纹（录入 & 解锁） | ✅ 正常 | `modules/fingerprint-6.18/` (`oplus_fp_common.ko`, `uff_fp_driver.ko`) + 面板 HBM / `uiready` |
+| 传感器（33 个在线 / SLPI） | ✅ 正常 | `modules/sensors-6.18/` + `modules/fastrpc-6.18/` (`frpc-adsprpc.ko`) |
+| 视频硬解 / 硬编（13 个 Codec） | ✅ 正常 | `modules/video-driver-6.18/` (`msm_video.ko`，替代主线 `venus-*`) |
+| 扬声器外放（AudioReach + 双 TFA9874） | ✅ 正常 | `modules/audio-kernel-6.18/` + `card_state` 0666、ION 32-bit DMA 掩码、FastRPC `rhvm={22,37}`、6.18 `dummy_dma_open` 修复、`gpio122/123` MI2S 修正 |
+| 原生 / 第三方 / 工程相机 | ✅ 正常 | `modules/camera-kernel-6.18/` + `camcc-sm8450.c` 修复 + `camera.qcom.so` 单指令全局 SWFD 补丁 |
+| 闪光灯 / 手电筒 | ✅ 正常 | `modules/leds-flash-6.18/` + DTB 4 通道 `led-sources` + 手电 4 档电流缩放 + `CAM_FLUSH_REQ` |
+| 触摸屏 / 屏幕亮度调节 | ✅ 正常 | `modules/touchpanel-6.18/` (S3910) + 双背光节点 + RM692E5 13-bit→12-bit 亮度曲线线性化 |
+| 线性马达 / `/proc/devinfo/lcd` | ✅ 正常 | `modules/haptics-6.18/` + `modules/devinfo-lcd-6.18/` |
 | 人脸录入 | ⚠️ 已知问题 | 人脸服务开机卡在 `FaceInternalCleanupClient(userId=999)` |
 
 详见 [`android17-bringup/README.md`](android17-bringup/README.md) 与 [`android17-bringup/docs/BRINGUP_LOG.md`](android17-bringup/docs/BRINGUP_LOG.md)。

@@ -1,0 +1,2 @@
+obj-m := oplus_nfc.o
+oplus_nfc-y := oplus_nfc_618.o

@@ -1,0 +1,5 @@
+ccflags-y += -I/var/tmp/cape-peripherals-6.18/sensors/compat -I/var/tmp/cape-peripherals-6.18/sensors -Wno-error -Wno-missing-prototypes -Wno-unused-function -Wno-unused-variable -Wno-implicit-fallthrough -DCONFIG_OPLUS_FEATURE_SENSOR_CFG=1 -DCONFIG_SSC_INTERACTIVE=1 -DCONFIG_OPLUS_SENSOR_FB_QC=1
+obj-m += oplus_sensor.o
+oplus_sensor-y := oplus_sensor_devinfo.o oplus_press_cali_info.o oplus_pad_als_info.o
+obj-m += oplus_ssc_interact/
+obj-m += oplus_sensor_feedback/
