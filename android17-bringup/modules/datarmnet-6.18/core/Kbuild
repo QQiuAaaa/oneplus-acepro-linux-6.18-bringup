@@ -1,0 +1,29 @@
+UBSAN_SANITIZE := n
+ccflags-y += -I/var/tmp/dataipa-6.18/compat_inc \
+             -I/var/tmp/dataipa-6.18/compat_inc/uapi \
+             -I/var/tmp/datarmnet-6.18/core \
+             -include /var/tmp/dataipa-6.18/compat_inc/ipa_618_compat.h \
+             -DRMNET_LA_PLATFORM -DCONFIG_IPA3=1 \
+             -fno-sanitize=bounds -fno-sanitize=array-bounds -fstrict-flex-arrays=0 -Wno-error -Wno-strict-prototypes
+
+obj-m := rmnet_ctl.o rmnet_core.o
+
+rmnet_ctl-y := rmnet_ctl_client.o rmnet_ctl_ipa.o
+
+rmnet_core-y := \
+	rmnet_config.o \
+	rmnet_handlers.o \
+	rmnet_descriptor.o \
+	rmnet_genl.o \
+	rmnet_map_command.o \
+	rmnet_map_data.o \
+	rmnet_module.o \
+	rmnet_vnd.o \
+	rmnet_ll.o \
+	rmnet_ll_ipa.o \
+	qmi_rmnet.o \
+	wda_qmi.o \
+	dfc_qmi.o \
+	dfc_qmap.o \
+	rmnet_qmap.o \
+	rmnet_ll_qmap.o

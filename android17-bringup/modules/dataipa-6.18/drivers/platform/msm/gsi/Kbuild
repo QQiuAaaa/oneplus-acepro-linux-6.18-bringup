@@ -1,0 +1,11 @@
+UBSAN_SANITIZE := n
+ccflags-y += -I/var/tmp/dataipa-6.18/compat_inc \
+             -I/var/tmp/dataipa-6.18/compat_inc/uapi \
+             -I/var/tmp/dataipa-6.18/drivers/platform/msm/gsi \
+             -I/var/tmp/dataipa-6.18/drivers/platform/msm/gsi/gsihal \
+             -include /var/tmp/dataipa-6.18/config/dataipa_vendor.h \
+             -include /var/tmp/dataipa-6.18/compat_inc/ipa_618_compat.h \
+             -fno-sanitize=bounds -fno-sanitize=array-bounds -fstrict-flex-arrays=0 -Wno-error -Wno-strict-prototypes
+
+obj-m := gsim.o
+gsim-objs := gsi.o gsi_dbg.o gsihal/gsihal.o gsihal/gsihal_reg.o

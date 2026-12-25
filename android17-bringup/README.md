@@ -10,13 +10,15 @@
 
 | 模块 | 状态 | 对应源码 / 方案 |
 | --- | --- | --- |
+| **基带 / SIM / MPSS (`qcom_rmtfs_uio.ko`)** | ✅ 正常 | `modules/rmtfs-uio-6.18/` (`qcom_rmtfs_uio.ko` v1.0 `/dev/uio0`) + `ksu-hooks/99-modem-boot.sh` (`remoteproc3` `modem.mdt`) |
+| **5G NR_SA 数据 & VoLTE/VoNR 通话 (IPA + RMNET)** | ✅ 正常 | `modules/dataipa-6.18/` + `modules/datarmnet-6.18/` (6 个模块) + `kernel-patches/cape_final_live.dts` (`qcom,ipa@3e00000`) + `ksu-hooks/99-modem-boot.sh` (SELinux `nlmsg` 放行) |
 | **Wi-Fi (`ath11k` / WCN6855)** | ✅ 正常 | `modules/wifi-ctrl-6.18/` (`cape_wifi_ctrl.ko`) + `qrtr-mhi.ko` + `ath11k_pci.ko` + `/lib/firmware/ath11k/` |
 | **蓝牙控制面 (`qca` / HPNV21)** | ✅ 正常 | `hci_uart.ko` + `btqca.ko` + `/lib/firmware/qca/hpbtfw21.tlv` & `hpnv21.bin` |
 | **蓝牙耳机音频 (SW A2DP)** | ✅ 正常 | `scripts/gen_swa2dp_audio_policy.py` + `ksu-hooks/98-bt-swa2dp.sh` (`audio.bluetooth.default.so`) |
 | **NFC** | ✅ 正常 | `modules/nfc-6.18/` (`oplus_nfc.ko`) |
 | **屏下指纹 (录入 & 解锁)** | ✅ 正常 | `modules/fingerprint-6.18/` (`oplus_fp_common.ko`, `uff_fp_driver.ko`) + 面板 HBM / `uiready` 支持 |
 | **传感器 (33 个在线 / SLPI)** | ✅ 正常 | `modules/sensors-6.18/` (`oplus_bsp_sensor_feedback.ko`, `oplus_sensor.ko`, `ssc_interact.ko`) + `modules/fastrpc-6.18/` |
-| **视频硬解 / 硬编 (13 个 Codec)** | ✅ 正常 | `modules/video-driver-6.18/` (`msm_video.ko`, 替代主线 `venus-*`) |
+| **视频硬解 / 硬编与录像 (13 个 Codec)** | ✅ 正常 | `modules/video-driver-6.18/` (`msm_video.ko`, `CONFIG_ARCH_WAIPIO=y`, 非安全 `MSM_VIDC_BUF_ARP` + `IS_ERR_OR_NULL(heap)` 防护 + `DMA_BIT_MASK(31)`) |
 | **FastRPC (ADSP / SLPI / CDSP)** | ✅ 正常 | `modules/fastrpc-6.18/` (`frpc-adsprpc.ko`, `/dev/adsprpc-smd`) |
 | **扬声器外放 (AudioReach + 双 TFA9874)** | ✅ 正常 | `modules/audio-kernel-6.18/` (30 个模块) + `kernel-patches/cape_final_live.dts` (`gpio122/123` MI2S 修正) |
 | **原生相机 (0.6x / 1x / 前置 / 微距)** | ✅ 正常 | `modules/camera-kernel-6.18/` (`camera.ko`) + `kernel-patches/0001-android17-6.18-cape-bringup.patch` (`camcc-sm8450.c`) |
@@ -38,11 +40,15 @@ android17-bringup/
 ├── docs/
 │   └── BRINGUP_LOG.md                      # 全模块根因分析与修复记录
 ├── kernel-patches/
-│   ├── 0001-android17-6.18-cape-bringup.patch  # 内核树完整 diff (camcc / panel / dts / oplus 头文件)
-│   ├── include-soc-oplus-extra/            # 新增的 OPLUS 兼容头文件
-│   └── cape_final_live.dts                 # 实机验证通过的完整 vendor_boot_a DTB 反编译源码
-├── modules/                                # 12 套外置内核模块完整源码 (已剔除构建产物)
-│   ├── wifi-ctrl-6.18/                     # Wi-Fi 电源与控制 (cape_wifi_ctrl.ko)
+│   ├── 0001-android17-6.18-cape-bringup.patch        # 内核树完整 diff (camcc / panel / dts / oplus 头文件)
+│   ├── 0002-panel-rm692e5-fp-fix-on-4c5808075.patch  # 合并上游 fix/fingerprint-20261223 后的指纹面板修复补丁
+│   ├── include-soc-oplus-extra/                      # 新增的 OPLUS 兼容头文件
+│   └── cape_final_live.dts                           # 实机验证通过的完整 vendor_boot_a DTB 反编译源码 (含 IPA 节点修正)
+├── modules/                                          # 15 套外置内核模块完整源码 (已剔除构建产物)
+│   ├── rmtfs-uio-6.18/                               # 基带 RMTFS UIO 驱动 (qcom_rmtfs_uio.ko)
+│   ├── dataipa-6.18/                                 # 高通 IPA/GSI 驱动 (ipa_fmwk / gsim / ipam / ipanetm)
+│   ├── datarmnet-6.18/                               # 高通 RMNET 驱动 (rmnet_ctl / rmnet_core)
+│   ├── wifi-ctrl-6.18/                               # Wi-Fi 电源与控制 (cape_wifi_ctrl.ko)
 │   ├── nfc-6.18/                           # NFC (oplus_nfc.ko)
 │   ├── fingerprint-6.18/                   # 屏下指纹 (oplus_fp_common.ko + uff_fp_driver.ko)
 │   ├── sensors-6.18/                       # 传感器与 SSC 交互 (oplus_sensor / ssc_interact)
@@ -80,6 +86,7 @@ adb shell su -c "chmod 755 /data/adb/post-fs-data.d/98-*.sh"
   adb shell su -c "setprop persist.bluetooth.leaudio_offload.disabled true"
   ```
 - **背光节点权限**：`98-panel-backlight.sh` 自动修正 `/sys/class/backlight/panel0-backlight/*` 的属主、权限与 SELinux 上下文。
+- **基带冷启动与 5G/VoLTE 自动拉起**：将 `ksu-hooks/99-modem-boot.sh` 推送至 `/data/adb/service.d/99-modem-boot.sh`（`chmod 755`），并将编译剥离后的 6 个 IPA/RMNET `.ko` 放入 `/data/adb/ipa_kos/`，冷启动后自动启动 `remoteproc3`（`modem.mdt`）、加载 IPA/RMNET 模块、放行 Linux 6.18 SELinux `netlink_route_socket nlmsg` 扩展权限并重启 `vendor.ipacm` / `vendor.netmgrd` / `vendor.imsdaemon`（仅在 `uname -r == 6.18*` 下生效，不影响 5.10）。
 
 ### 2. 完整打包与刷入
 

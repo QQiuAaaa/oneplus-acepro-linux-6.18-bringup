@@ -806,6 +806,10 @@ static int msm_vidc_setup_context_bank(struct msm_vidc_core *core,
 	if (!dev->dma_parms)
 		dev->dma_parms =
 			devm_kzalloc(dev, sizeof(*dev->dma_parms), GFP_KERNEL);
+	/* Mainline 6.18 arm-smmu ignores qcom,iommu-dma-addr-pool; clamp IOVA
+	 * below 0x80000000 so Iris/Venus buffers stay inside [0x25800000, 0xE0000000).
+	 */
+	dma_set_mask_and_coherent(dev, DMA_BIT_MASK(31));
 	dma_set_max_seg_size(dev, (unsigned int)DMA_BIT_MASK(32));
 	dma_set_seg_boundary(dev, (unsigned long)DMA_BIT_MASK(64));
 

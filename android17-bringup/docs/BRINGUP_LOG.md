@@ -45,11 +45,13 @@
 
 ---
 
-## 6. 视频硬解 / 硬编 (`msm_video.ko`，13 个 Codec)
+## 6. 视频硬解 / 硬编与相机录像 (`msm_video.ko`，13 个 Codec)
 
 - **方案**：
-  - 移植高通外置视频驱动 `modules/video-driver-6.18/` (`msm_video.ko`)，在 `vendor_dlkm` 的 `modules.load` 中移除主线 `venus-core.ko` / `venus-dec.ko` / `venus-enc.ko` 避免冲突。
-  - 补齐 6.18 兼容层（`compat_inc/`）与 DTB 视频节点，13 个硬件编解码器全部就绪。
+  - 移植高通外置视频驱动 `modules/video-driver-6.18/` (`msm_video.ko`)，编译时务必传入 `CONFIG_ARCH_WAIPIO=y`（启用 `msm_vidc_waipio` 与 `iris2`），并在 `vendor_dlkm` 的 `modules.load` 中移除主线 `venus-core.ko` / `venus-dec.ko` / `venus-enc.ko` 避免冲突。
+  - **录像重启根因与修复**：
+    - 在关闭 `panic_on_oops` 下捕获到 `dma_heap_buffer_alloc+0x48` 空指针解引用：`msm_vidc_get_buffer_region()` 即使在非安全编码会话中也将 `MSM_VIDC_BUF_ARP` 路由到了 `MSM_VIDC_SECURE_NONPIXEL`（查找不存在的 `qcom,secure-non-pixel` 堆），且 `msm_vidc_memory_alloc()` 未对 `dma_heap_find()` 返回值判空。
+    - 修复：`msm_vidc_driver.c` 将非安全会话的 `MSM_VIDC_BUF_ARP` 改为 `MSM_VIDC_NON_SECURE`；`msm_vidc_memory.c` 增加 `IS_ERR_OR_NULL(heap)` 防护；`msm_vidc_dt.c` 对上下文 bank 设置 `dma_set_mask_and_coherent(dev, DMA_BIT_MASK(31))`。相机录像与系统录屏实机均已正常。
 
 ---
 
@@ -105,6 +107,29 @@
 
 ---
 
-## 13. 已知遗留问题
+## 13. 基带未知修复与 5G NR_SA / VoLTE / VoNR 通话与数据
+
+- **基带未知 (`qcom_rmtfs_uio.ko` + `remoteproc3`)**：
+  - **根因**：主线 `qcom_q6v5_pas` 将 `sm8450_mpss_resource.auto_boot` 设为 `false`，且原厂 `/vendor/bin/rmt_storage` 硬编码查找 `name="rmtfs"`、`version="1.0"` 且支持 `writecombine` `mmap` 的 `/dev/uio0`。
+  - **修复**：编写外置模块 `modules/rmtfs-uio-6.18/qcom_rmtfs_uio.c`（绑定 `qcom,rmtfs-mem`，调用 `qcom_scm_assign_mem(HLOS + MSS_MSA)`，注册 `/dev/uio0` `version="1.0"` 及 `pgprot_writecombine` `.mmap`），并通过 `ksu-hooks/99-modem-boot.sh` 在 `/vendor/firmware_mnt/image/modem.mdt` 与 `rmt_storage` 就绪后启动 `remoteproc3`（`modem.mdt`）。冷启动基带恢复为 `Q_V1_P14,Q_V1_P14`。
+- **5G NR_SA 数据 & 中国电信 VoLTE/VoNR 通话 (`dataipa-6.18` + `datarmnet-6.18`)**：
+  - 移植高通 IPA/GSI/RMNET 6 个内核模块（`ipa_fmwk.ko`、`gsim.ko`、`ipam.ko`、`ipanetm.ko`、`rmnet_ctl.ko`、`rmnet_core.ko`），完整源码位于 `modules/dataipa-6.18/` 与 `modules/datarmnet-6.18/`。
+  - **关键修复**：
+    1. `cape_final_live.dts`：`qcom,ipa@3e00000` 补齐 64-bit `reg` 与 2-cell `interconnects`，解除 `waiting_for_supplier=1`。
+    2. `ipam.ko`：`gsi-irq`/`ipa-irq` 改用 `platform_get_irq_byname()`；`generic_ndev` 改用 `alloc_netdev_dummy(0)`；无条件注册 `ipa3_register_to_fmwk()`；IPA SMMU CB 设置 `DMA_BIT_MASK(30)`（消除 `SID=0x5c0` SMMU 故障）；`rmnet_ipa.c` 增加 `.ndo_siocdevprivate` 兼容 Linux 6.18 的 `0x89fd` ioctl。
+    3. `datarmnet-6.18`：以 `-DCONFIG_IPA3=1` 编译，解决 `rmnet_ctl_init: -1`。
+    4. **Linux 6.18 SELinux `netlink_route_socket nlmsg` xperm**：原厂 vendor sepolicy 缺少 6.18 新增的 `nlmsg` 扩展权限，导致 `vendor_netmgrd` 与 `ipacm` (`hal_tetheroffload_default`) 创建 `rmnet_data*` 时被拦截；在 `ksu-hooks/99-modem-boot.sh` 中加载 6 个模块后通过 `ksud sepolicy patch` 放行并重启 `vendor.ipacm` / `vendor.netmgrd` / `vendor.imsdaemon`。
+  - 实机冷启动自动拉起 `rmnet_data0~7`、`r_rmnet_data0~3`，5G NR_SA IPv4/IPv6 数据及中国电信 VoNR/VoLTE 拨打与接听均正常。
+
+---
+
+## 14. 合并上游 `fix/fingerprint-20261223` (`4c5808075`) 与指纹回归修复
+
+- 在合并上游 `fix/fingerprint-20261223` 后，`panel-oneplus-rm692e5.c` 移除了部分 ColorOS 17 指纹所需节点并将事件载荷从 `int` 改为 `bool`。
+- 通过 `kernel-patches/0002-panel-rm692e5-fp-fix-on-4c5808075.patch` 恢复 `dimlayer_hbm`、`notify_fppress`（含 `msleep(20)`）、`nit_brightness`、`max_brightness` 与 4 字节 `int` 事件载荷，同时保留上游的 `panel_serial_number`、`bl_lock` 与 13-bit→12-bit 平滑背光曲线。
+
+---
+
+## 15. 已知遗留问题
 
 - **人脸解锁录入无响应**：`vendor.oplus.hardware.biometrics.face@1.0-service` 在系统启动阶段卡死在 `BiometricScheduler` 的 `FaceInternalCleanupClient(userId=999)`，尚未进入相机打开阶段，属于生物识别服务侧独立问题。
