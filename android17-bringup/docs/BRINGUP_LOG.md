@@ -130,6 +130,50 @@
 
 ---
 
-## 15. 已知遗留问题
+## 15. 原生 `vendor_a` 集成（去 KSU 脚本化）与显示 / HWC3 / 亮度 / 锁屏 / 息屏闪亮修复
+
+- **原生 `vendor_a` 打包脚本** (`scripts/build_vendor_a_618b.sh`)：
+  - 将基带冷启动、6 个 IPA/RMNET 模块延迟加载、SELinux `netlink_route_socket nlmsg` 扩展权限（`vendor_sepolicy.cil`）、`camera.qcom.so` 全局 SWFD、`init.kernel.post_boot.sh` (`soc_id 530/531` -> `init.kernel.post_boot-cape.sh`) 与崩溃循环守护进程清理全部直接集成进 `vendor_a` 镜像，无需再依赖对应 KSU 脚本。
+  - 保留原厂 `android.hardware.bluetooth@1.0-impl-qti.so`，确保蓝牙冷启动稳定 `State: ON`。
+- **多平面 + UBWC 4.0 `drm_hwcomposer` HWC3 & 实时高斯模糊**：
+  - `libgrallocutils.so` 原位修补 UBWC DRM modifier，恢复多平面硬件合成与实时高斯模糊，支持 120 / 90 / 60 Hz 刷新率。
+  - `hwc3-drm.ubwc.patched` 二进制补丁：
+    - `0x6d7d8` (`HwcDisplay::SetBrightness`): `0x36000594` -> `0x1400002c`（禁用 `defer_backlight` 100ms 延迟，滑块实时跟手）。
+    - `0x7ce74` (`SysfsBacklightController::ApplyBrightness`): `0x34001068` -> `0x14000083`（禁止向背光节点写入 `bl_power=4`）。
+- **面板驱动修复** (`kernel-patches/0003-panel-rm692e5-brightness-lockscreen-fp-fix.patch` / `patches/panel-oneplus-rm692e5.c`)：
+  - 设置 `.scale = BACKLIGHT_SCALE_LINEAR`（避免 `drm_hwcomposer` 叠加 `HlgOetf`）并实现 1:1 线性 `oneplus_rm692e5_brightness_to_dbv()`。
+  - 在 `disable()` / `prepare()` 间保留 `g_oplus_dimlayer_hbm`，于 `prepare()` 中自动恢复 `0x0fff`（指纹/高亮态）或 `last_dbv`，解决锁屏比桌面暗与最低亮度锁屏不可见问题。
+  - 对 `dimlayer_hbm=1` 增加 45ms `delayed_work`（并在 `disable()` 中取消），彻底消除桌面息屏/进锁屏瞬间闪亮一下的问题，同时保持指纹解锁正常。
+
+---
+
+## 16. Wi-Fi 6 5GHz 80 MHz 热点与 STA + AP + P2P 并发修复 (`scripts/build_vendor_a_618b.sh`)
+
+- **可用信道 (`libwifi-hal.so` & `libwifi-hal-qcom.so`)**：在 `0x2a298` / `0x27268` 原位写入 204 字节按频段掩码过滤的 `wifi_get_usable_channels()`，返回 2.4GHz（`2412..2462`）与非 DFS 5GHz（`5180..5240`、`5745..5825`）。
+- **STA + AP + P2P 并发 (`android.hardware.wifi@1.0-service`)**：
+  - `0x7c788`: `0x52800080` -> `0x52800000`（`setScanModeInternal` 返回 `SUCCESS`）。
+  - `0x33890`: `0x36000b00` -> `0xd503201f`（NOP 掉 `createP2pIfaceInternal` 中的 `canCurrentModeSupportIfaceOfTypeWithCurrentIfaces(P2P)` 检查），避免 ColorOS 在开热点时打开 Wi-Fi 注入 `{STA(1), AP(1), P2P(1)}` 组合导致 `wlan2` 被拆毁和 `WifiSelfRecovery`。
+- **双频 `hostapd` ACS 绕过与 5GHz 真 80 MHz**：
+  - 公共 HE 模板（`0x1c277`）保持 `he_oper_chwidth=0`，保证 2.4GHz（`ch 6 / 2437 MHz`）热点正常启动。
+  - 5GHz 专用模板（`0x4c786` + `0x4a30f`）写入 `channel=36`（避开 UNII-3 常见路由信道，防止热点阻塞 5GHz STA 扫描）、`ht_capab=[HT40+]`、`vht_oper_chwidth=1`、`he_oper_chwidth=1`、`vht_oper_centr_freq_seg0_idx=42`、`he_oper_centr_freq_seg0_idx=42`。
+  - 实机验证 `wlan2` 成功运行于 **`channel 36 (5180 MHz), width: 80 MHz, center1: 5210 MHz`**（实测客户端协商速率 780 / 720.6 Mbps），且与 5GHz Wi-Fi STA（`ch 157`）并发与扫描均正常。
+
+---
+
+## 17. 全分辨率 `1080×2412` 录屏与相机录像共存 (`scripts/build_vendor_a_618b.sh`)
+
+- 保留 `media_codecs` 中的 `c2.qti.avc.encoder` / `c2.qti.hevc.encoder` 并调整为 `rank="1000"`（保证相机录像界面不卡死），同时为 `c2.android.avc.encoder` / `c2.android.hevc.encoder` 设置 `rank="10"` 与 `max="4096x4096"`，实测 `screenrecord --time-limit 3` 正常录制 `1080×2412` 视频且退出码为 `0`。
+
+---
+
+## 18. 系统 WebView 白屏排查与修复记录
+
+- **现象**：Via 等依赖系统 WebView 的浏览器打开网页白屏，日志报 `WebViewFactory: java.lang.ClassNotFoundException: com.android.webview.chromium.WebViewChromiumFactoryProviderForT`。
+- **根因**：`/data/dalvik-cache/arm64/product@app@WebViewGoogle64CN@WebViewGoogle64CN.apk@classes.vdex` 损坏截断。
+- **修复**：执行 `cmd package compile --reset com.google.android.webview` 重建 `.vdex` 并重启让 `webview_zygote` 重新加载，Via 浏览器与沙箱渲染进程恢复正常。
+
+---
+
+## 19. 已知遗留问题
 
 - **人脸解锁录入无响应**：`vendor.oplus.hardware.biometrics.face@1.0-service` 在系统启动阶段卡死在 `BiometricScheduler` 的 `FaceInternalCleanupClient(userId=999)`，尚未进入相机打开阶段，属于生物识别服务侧独立问题。

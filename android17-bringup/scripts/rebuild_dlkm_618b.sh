@@ -61,7 +61,6 @@ add_mod() {
 for ko in \
   oplus_devinfo_lcd.ko \
   frpc-adsprpc.ko \
-  qcom_rmtfs_uio.ko \
   qrtr-mhi.ko cape_wifi_ctrl.ko \
   oplus_bsp_tp_notify.ko oplus_bsp_tp_comon.ko oplus_bsp_tp_syna_comnon.ko oplus_bsp_tp_tcm_S3910.ko \
   oplus_bsp_sensor_feedback.ko oplus_sensor.ko ssc_interact.ko \
@@ -90,7 +89,6 @@ while IFS= read -r ko; do
   [ -z "$ko" ] && continue
   case "$ko" in
     fastrpc.ko|qcom-camss.ko|venus-core.ko|venus-dec.ko|venus-enc.ko|snd-soc-wcd*|regmap-sdw.ko|soundwire-bus.ko) continue ;;
-    gsim.ko|ipa_fmwk.ko|ipam.ko|rmnet_core.ko|rmnet_ctl.ko) continue ;;
     *_dlkm.ko|tfa98xx-v6_dlkm.ko) continue ;;
   esac
   if [ -n "${OOT_MAP[$ko]:-}" ]; then

@@ -1,0 +1,248 @@
+diff --git a/drivers/gpu/drm/panel/panel-oneplus-rm692e5.c b/drivers/gpu/drm/panel/panel-oneplus-rm692e5.c
+index 8ab5ce362..89f936995 100644
+--- a/drivers/gpu/drm/panel/panel-oneplus-rm692e5.c
++++ b/drivers/gpu/drm/panel/panel-oneplus-rm692e5.c
+@@ -19,6 +19,7 @@
+ #include <linux/of.h>
+ #include <linux/regulator/consumer.h>
+ #include <linux/sysfs.h>
++#include <linux/workqueue.h>
+ 
+ #include <drm/display/drm_dsc.h>
+ #include <drm/display/drm_dsc_helper.h>
+@@ -39,7 +40,9 @@ struct oneplus_rm692e5 {
+ 	bool boot_supplies_enabled;
+ 	struct mutex bl_lock;
+ 	bool hbm_on;
++	bool panel_enabled;
+ 	u16 last_dbv;
++	struct delayed_work dimlayer_work;
+ };
+ 
+ static inline struct oneplus_rm692e5 *to_oneplus_rm692e5(struct drm_panel *panel)
+@@ -57,11 +60,28 @@ static void oneplus_rm692e5_notify(unsigned long event, int blank)
+ 	msm_drm_notifier_call_chain(event, &notification);
+ }
+ 
++static int g_oplus_dimlayer_hbm;
++static int g_oplus_fppress;
++static u32 g_oplus_nit_brightness;
++static int oneplus_rm692e5_write_dbv(struct mipi_dsi_device *dsi, u16 dbv);
++static int oneplus_rm692e5_set_hbm(struct oneplus_rm692e5 *ctx, bool enable);
++
++static void oneplus_rm692e5_dimlayer_work_fn(struct work_struct *work)
++{
++	struct oneplus_rm692e5 *ctx = container_of(to_delayed_work(work),
++						   struct oneplus_rm692e5,
++						   dimlayer_work);
++
++	if (ctx->panel_enabled && (g_oplus_dimlayer_hbm > 0 || g_oplus_fppress > 0))
++		oneplus_rm692e5_set_hbm(ctx, true);
++}
++
+ static void oneplus_rm692e5_notify_fp(bool ui_ready)
+ {
++	int data = ui_ready ? 1 : 0;
+ 	struct msm_drm_notifier notification = {
+ 		.id = MSM_DRM_PRIMARY_DISPLAY,
+-		.data = &ui_ready,
++		.data = &data,
+ 	};
+ 
+ 	msm_drm_notifier_call_chain(MSM_DRM_ONSCREENFINGERPRINT_EVENT, &notification);
+@@ -322,6 +342,17 @@ static int oneplus_rm692e5_prepare(struct drm_panel *panel)
+ 	if (dsi_ctx.accum_err)
+ 		goto power_off;
+ 
++	mutex_lock(&ctx->bl_lock);
++	ctx->panel_enabled = true;
++	if (g_oplus_dimlayer_hbm > 0 || g_oplus_fppress > 0) {
++		ctx->hbm_on = true;
++		oneplus_rm692e5_write_dbv(ctx->dsi, 0x0fff);
++	} else if (ctx->last_dbv > 0) {
++		ctx->hbm_on = false;
++		oneplus_rm692e5_write_dbv(ctx->dsi, ctx->last_dbv);
++	}
++	mutex_unlock(&ctx->bl_lock);
++
+ 	oneplus_rm692e5_notify(MSM_DRM_EVENT_BLANK, MSM_DRM_BLANK_UNBLANK);
+ 	return 0;
+ 
+@@ -341,9 +372,12 @@ static int oneplus_rm692e5_disable(struct drm_panel *panel)
+ 	struct mipi_dsi_multi_context dsi_ctx = { .dsi = ctx->dsi };
+ 	bool was_hbm;
+ 
++	cancel_delayed_work_sync(&ctx->dimlayer_work);
+ 	mutex_lock(&ctx->bl_lock);
++	ctx->panel_enabled = false;
+ 	was_hbm = ctx->hbm_on;
+ 	ctx->hbm_on = false;
++	g_oplus_fppress = 0;
+ 	mutex_unlock(&ctx->bl_lock);
+ 	if (was_hbm)
+ 		oneplus_rm692e5_notify_fp(false);
+@@ -424,28 +458,7 @@ static struct oneplus_rm692e5 *g_panel_ctx;
+ 
+ static u16 oneplus_rm692e5_brightness_to_dbv(u16 brightness)
+ {
+-	u16 dbv = 0;
+-
+-	if (brightness > 0) {
+-		u32 setting;
+-		/*
+-		 * ColorOS 17 (13-bit 0..8191) maps 0..2048 -> 0..3515 and
+-		 * 2048..8191 -> 3515..4045 onto our 12-bit sysfs backlight.
+-		 * Invert that kink so RM692E5 DBV scales smoothly 1..4095.
+-		 */
+-		if (brightness <= 3515)
+-			setting = ((u32)brightness * 2048U) / 3515U;
+-		else if (brightness < 4045)
+-			setting = 2048U + (((u32)(brightness - 3515U) * 6143U) / 530U);
+-		else
+-			setting = 8191U;
+-		dbv = (u16)((setting * 4095U) / 8191U);
+-		if (dbv < 1)
+-			dbv = 1;
+-		if (dbv > 4095)
+-			dbv = 4095;
+-	}
+-	return dbv;
++	return min_t(u16, brightness, 4095);
+ }
+ 
+ static int oneplus_rm692e5_write_dbv(struct mipi_dsi_device *dsi, u16 dbv)
+@@ -569,6 +582,7 @@ oneplus_rm692e5_create_backlight(struct mipi_dsi_device *dsi)
+ 	struct device *dev = &dsi->dev;
+ 	const struct backlight_properties props = {
+ 		.type = BACKLIGHT_RAW,
++		.scale = BACKLIGHT_SCALE_LINEAR,
+ 		.brightness = 1638,
+ 		.max_brightness = 4095,
+ 	};
+@@ -612,14 +626,108 @@ static ssize_t oplus_display_panel_serial_number_show(struct kobject *kobj,
+ 	return sysfs_emit(buf, "BOE1024\n");
+ }
+ 
++static ssize_t oplus_display_dimlayer_hbm_show(struct kobject *kobj,
++					       struct kobj_attribute *attr, char *buf)
++{
++	return sysfs_emit(buf, "%d\n", g_oplus_dimlayer_hbm);
++}
++
++static ssize_t oplus_display_dimlayer_hbm_store(struct kobject *kobj,
++						struct kobj_attribute *attr,
++						const char *buf, size_t count)
++{
++	int val = 0;
++
++	if (!g_panel_ctx)
++		return -ENODEV;
++	if (kstrtoint(buf, 0, &val) == 0) {
++		g_oplus_dimlayer_hbm = val;
++		if (val > 0) {
++			if (g_panel_ctx->panel_enabled)
++				mod_delayed_work(system_wq, &g_panel_ctx->dimlayer_work,
++						 msecs_to_jiffies(45));
++		} else {
++			cancel_delayed_work_sync(&g_panel_ctx->dimlayer_work);
++			if (g_oplus_fppress <= 0)
++				oneplus_rm692e5_set_hbm(g_panel_ctx, false);
++		}
++	}
++	return count;
++}
++
++static ssize_t oplus_display_fppress_show(struct kobject *kobj,
++					  struct kobj_attribute *attr, char *buf)
++{
++	return sysfs_emit(buf, "%d\n", g_oplus_fppress);
++}
++
++static ssize_t oplus_display_fppress_store(struct kobject *kobj,
++					   struct kobj_attribute *attr,
++					   const char *buf, size_t count)
++{
++	int val = 0;
++
++	if (!g_panel_ctx)
++		return -ENODEV;
++	if (kstrtoint(buf, 0, &val) == 0) {
++		g_oplus_fppress = val;
++		if (val > 0) {
++			cancel_delayed_work_sync(&g_panel_ctx->dimlayer_work);
++			oneplus_rm692e5_set_hbm(g_panel_ctx, true);
++			msleep(20);
++			oneplus_rm692e5_notify_fp(true);
++		} else {
++			oneplus_rm692e5_notify_fp(false);
++			if (g_oplus_dimlayer_hbm <= 0)
++				oneplus_rm692e5_set_hbm(g_panel_ctx, false);
++		}
++	}
++	return count;
++}
++
++static ssize_t oplus_display_nit_show(struct kobject *kobj,
++				      struct kobj_attribute *attr, char *buf)
++{
++	return sysfs_emit(buf, "%u\n", g_oplus_nit_brightness);
++}
++
++static ssize_t oplus_display_nit_store(struct kobject *kobj,
++				       struct kobj_attribute *attr,
++				       const char *buf, size_t count)
++{
++	u32 val = 0;
++
++	if (kstrtou32(buf, 0, &val) == 0)
++		g_oplus_nit_brightness = val;
++	return count;
++}
++
++static ssize_t oplus_display_max_bl_show(struct kobject *kobj,
++					 struct kobj_attribute *attr, char *buf)
++{
++	return sysfs_emit(buf, "4095\n");
++}
++
+ static struct kobj_attribute oplus_display_hbm_attr =
+-	__ATTR(hbm, 0644, oplus_display_hbm_show, oplus_display_hbm_store);
++	__ATTR(hbm, 0664, oplus_display_hbm_show, oplus_display_hbm_store);
++static struct kobj_attribute oplus_display_dimlayer_hbm_attr =
++	__ATTR(dimlayer_hbm, 0664, oplus_display_dimlayer_hbm_show, oplus_display_dimlayer_hbm_store);
++static struct kobj_attribute oplus_display_fppress_attr =
++	__ATTR(notify_fppress, 0664, oplus_display_fppress_show, oplus_display_fppress_store);
++static struct kobj_attribute oplus_display_nit_attr =
++	__ATTR(nit_brightness, 0664, oplus_display_nit_show, oplus_display_nit_store);
++static struct kobj_attribute oplus_display_max_bl_attr =
++	__ATTR(max_brightness, 0444, oplus_display_max_bl_show, NULL);
+ static struct kobj_attribute oplus_display_panel_serial_number_attr =
+ 	__ATTR(panel_serial_number, 0444,
+ 	       oplus_display_panel_serial_number_show, NULL);
+ 
+ static struct attribute *oplus_display_attrs[] = {
+ 	&oplus_display_hbm_attr.attr,
++	&oplus_display_dimlayer_hbm_attr.attr,
++	&oplus_display_fppress_attr.attr,
++	&oplus_display_nit_attr.attr,
++	&oplus_display_max_bl_attr.attr,
+ 	&oplus_display_panel_serial_number_attr.attr,
+ 	NULL,
+ };
+@@ -704,6 +812,8 @@ static int oneplus_rm692e5_probe(struct mipi_dsi_device *dsi)
+ 
+ 	ctx->dsi = dsi;
+ 	mutex_init(&ctx->bl_lock);
++	INIT_DELAYED_WORK(&ctx->dimlayer_work, oneplus_rm692e5_dimlayer_work_fn);
++	ctx->panel_enabled = true;
+ 	mipi_dsi_set_drvdata(dsi, ctx);
+ 
+ 	dsi->lanes = 4;
+@@ -751,6 +861,7 @@ static void oneplus_rm692e5_remove(struct mipi_dsi_device *dsi)
+ 	if (ret < 0)
+ 		dev_err(&dsi->dev, "Failed to detach from DSI host: %d\n", ret);
+ 
++	cancel_delayed_work_sync(&ctx->dimlayer_work);
+ 	drm_panel_remove(&ctx->panel);
+ 	oneplus_rm692e5_remove_oplus_sysfs();
+ }

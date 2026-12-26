@@ -10,24 +10,24 @@
 
 | 模块 | 状态 | 对应源码 / 方案 |
 | --- | --- | --- |
-| **基带 / SIM / MPSS (`qcom_rmtfs_uio.ko`)** | ✅ 正常 | `modules/rmtfs-uio-6.18/` (`qcom_rmtfs_uio.ko` v1.0 `/dev/uio0`) + `ksu-hooks/99-modem-boot.sh` (`remoteproc3` `modem.mdt`) |
-| **5G NR_SA 数据 & VoLTE/VoNR 通话 (IPA + RMNET)** | ✅ 正常 | `modules/dataipa-6.18/` + `modules/datarmnet-6.18/` (6 个模块) + `kernel-patches/cape_final_live.dts` (`qcom,ipa@3e00000`) + `ksu-hooks/99-modem-boot.sh` (SELinux `nlmsg` 放行) |
-| **Wi-Fi (`ath11k` / WCN6855)** | ✅ 正常 | `modules/wifi-ctrl-6.18/` (`cape_wifi_ctrl.ko`) + `qrtr-mhi.ko` + `ath11k_pci.ko` + `/lib/firmware/ath11k/` |
-| **蓝牙控制面 (`qca` / HPNV21)** | ✅ 正常 | `hci_uart.ko` + `btqca.ko` + `/lib/firmware/qca/hpbtfw21.tlv` & `hpnv21.bin` |
+| **基带 / SIM / MPSS (`qcom_rmtfs_uio.ko`)** | ✅ 正常 | `modules/rmtfs-uio-6.18/` (`qcom_rmtfs_uio.ko` v1.0 `/dev/uio0`) + `vendor_a` 原生 `init.cape_618.rc` / `init.cape_618_modem.sh`（无需 KSU 脚本） |
+| **5G NR_SA 数据 & VoLTE/VoNR 通话 (IPA + RMNET)** | ✅ 正常 | `modules/dataipa-6.18/` + `modules/datarmnet-6.18/` (6 个模块) + `kernel-patches/cape_final_live.dts` (`qcom,ipa@3e00000`) + `vendor_a` 原生 `vendor_sepolicy.cil` 放行 `nlmsg` |
+| **Wi-Fi 6 & 5GHz 80 MHz 热点 / 并发 (`ath11k` / WCN6855)** | ✅ 正常 | `modules/wifi-ctrl-6.18/` + `ath11k_pci.ko` + `scripts/build_vendor_a_618b.sh`（`libwifi-hal*.so` 可用信道、5GHz ch 36 80 MHz / 2.4GHz ch 6 `hostapd` 补丁、`wifi@1.0-service` STA+AP+P2P 并发修复） |
+| **蓝牙控制面 (`qca` / HPNV21)** | ✅ 正常 | `hci_uart.ko` + `btqca.ko` + `/lib/firmware/qca/hpbtfw21.tlv` & `hpnv21.bin` + 保留原厂 `android.hardware.bluetooth@1.0-impl-qti.so`（冷启动 `State: ON`） |
 | **蓝牙耳机音频 (SW A2DP)** | ✅ 正常 | `scripts/gen_swa2dp_audio_policy.py` + `ksu-hooks/98-bt-swa2dp.sh` (`audio.bluetooth.default.so`) |
 | **NFC** | ✅ 正常 | `modules/nfc-6.18/` (`oplus_nfc.ko`) |
-| **屏下指纹 (录入 & 解锁)** | ✅ 正常 | `modules/fingerprint-6.18/` (`oplus_fp_common.ko`, `uff_fp_driver.ko`) + 面板 HBM / `uiready` 支持 |
+| **屏下指纹 (录入 & 解锁)** | ✅ 正常 | `modules/fingerprint-6.18/` (`oplus_fp_common.ko`, `uff_fp_driver.ko`) + `0003-panel-rm692e5-brightness-lockscreen-fp-fix.patch`（`dimlayer_hbm` 45ms 延迟防息屏闪亮 + `prepare()` 亮度恢复 + `int` 载荷） |
 | **传感器 (33 个在线 / SLPI)** | ✅ 正常 | `modules/sensors-6.18/` (`oplus_bsp_sensor_feedback.ko`, `oplus_sensor.ko`, `ssc_interact.ko`) + `modules/fastrpc-6.18/` |
-| **视频硬解 / 硬编与录像 (13 个 Codec)** | ✅ 正常 | `modules/video-driver-6.18/` (`msm_video.ko`, `CONFIG_ARCH_WAIPIO=y`, 非安全 `MSM_VIDC_BUF_ARP` + `IS_ERR_OR_NULL(heap)` 防护 + `DMA_BIT_MASK(31)`) |
+| **视频硬解 / 硬编、录像与 1080×2412 录屏** | ✅ 正常 | `modules/video-driver-6.18/` (`msm_video.ko`) + `scripts/build_vendor_a_618b.sh`（保留 `c2.qti.avc/hevc.encoder` `rank=1000` 保障相机录像，设置 `c2.android.avc/hevc.encoder` `rank=10` & `max=4096x4096` 修复全分辨率录屏） |
 | **FastRPC (ADSP / SLPI / CDSP)** | ✅ 正常 | `modules/fastrpc-6.18/` (`frpc-adsprpc.ko`, `/dev/adsprpc-smd`) |
 | **扬声器外放 (AudioReach + 双 TFA9874)** | ✅ 正常 | `modules/audio-kernel-6.18/` (30 个模块) + `kernel-patches/cape_final_live.dts` (`gpio122/123` MI2S 修正) |
 | **原生相机 (0.6x / 1x / 前置 / 微距)** | ✅ 正常 | `modules/camera-kernel-6.18/` (`camera.ko`) + `kernel-patches/0001-android17-6.18-cape-bringup.patch` (`camcc-sm8450.c`) |
-| **第三方 / 工程相机** | ✅ 正常 | `scripts/patch_camx_global_swfd.py` + `ksu-hooks/98-camera-swfd.sh` (`camera.qcom.so` 单指令全局 SWFD) |
+| **第三方 / 工程相机** | ✅ 正常 | `scripts/build_vendor_a_618b.sh` 原位修补 `camera.qcom.so` 全局 SWFD（直接集成进 `vendor_a`） |
 | **闪光灯 / 手电筒 (PM8350C)** | ✅ 正常 | `modules/leds-flash-6.18/` (`leds-qcom-flash.ko`) + `camera.ko` 4 档手电电流缩放 + DTB 4 通道 `led-sources` |
 | **触摸屏 (Synaptics S3910)** | ✅ 正常 | `modules/touchpanel-6.18/` (`oplus_bsp_tp_tcm_S3910.ko` 等 4 个模块) |
-| **显示与屏幕亮度调节 (RM692E5)** | ✅ 正常 | `kernel-patches/0001-android17-6.18-cape-bringup.patch` (`panel-oneplus-rm692e5.c` 双背光 + 13-bit→12-bit 线性化) + `modules/devinfo-lcd-6.18/` + `ksu-hooks/98-panel-backlight.sh` |
+| **显示合成 / UBWC 4.0 / 实时高斯模糊 / 120·90·60Hz / 亮度 (RM692E5)** | ✅ 正常 | 多平面 UBWC 4.0 `drm_hwcomposer` HWC3（补丁禁用 100ms `defer_backlight` 与 `bl_power=4`）+ `libgrallocutils.so` UBWC 补丁 + `0003-panel-rm692e5-brightness-lockscreen-fp-fix.patch`（`BACKLIGHT_SCALE_LINEAR` 1:1 线性背光、锁屏/桌面亮度一致、息屏无闪亮） |
 | **线性马达振感 (Haptics)** | ✅ 正常 | `modules/haptics-6.18/` (`qpnp-pbs.ko`, `qcom-hv-haptics.ko`) |
-| **开机存储挂载** | ✅ 正常 | 开机即时挂载 |
+| **开机存储挂载 / 系统 WebView** | ✅ 正常 | 开机即时挂载；如遇系统 WebView 白屏（`WebViewChromiumFactoryProviderForT` `ClassNotFoundException`），执行 `cmd package compile --reset com.google.android.webview` 并重启即可修复损坏的 `.vdex` |
 | **人脸解锁录入** | ⚠️ 已知问题 | `vendor.oplus.hardware.biometrics.face@1.0-service` 开机卡在 `FaceInternalCleanupClient(userId=999)`（与相机驱动无关） |
 
 ---
@@ -42,6 +42,7 @@ android17-bringup/
 ├── kernel-patches/
 │   ├── 0001-android17-6.18-cape-bringup.patch        # 内核树完整 diff (camcc / panel / dts / oplus 头文件)
 │   ├── 0002-panel-rm692e5-fp-fix-on-4c5808075.patch  # 合并上游 fix/fingerprint-20261223 后的指纹面板修复补丁
+│   ├── 0003-panel-rm692e5-brightness-lockscreen-fp-fix.patch  # 线性背光、锁屏/桌面亮度一致、45ms 防息屏闪亮与指纹修复补丁
 │   ├── include-soc-oplus-extra/                      # 新增的 OPLUS 兼容头文件
 │   └── cape_final_live.dts                           # 实机验证通过的完整 vendor_boot_a DTB 反编译源码 (含 IPA 节点修正)
 ├── modules/                                          # 15 套外置内核模块完整源码 (已剔除构建产物)
