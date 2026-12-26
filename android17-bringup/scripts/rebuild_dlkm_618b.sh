@@ -57,10 +57,11 @@ add_mod() {
   ADDED["$ko"]=1
 }
 
-# 1. Early critical subsystems: Qualcomm frpc-adsprpc.ko (/dev/adsprpc-smd for ADSP+SLPI+CDSP!) + /proc/devinfo/lcd + S3910 touch + WiFi ctrl + OPLUS sensors/NFC/FP + KGSL/Display/CHG
+# 1. Early critical subsystems: Qualcomm frpc-adsprpc.ko (/dev/adsprpc-smd for ADSP+SLPI+CDSP!) + qcom_rmtfs_uio.ko (/dev/uio0 for rmt_storage/modem!) + /proc/devinfo/lcd + S3910 touch + WiFi ctrl + OPLUS sensors/NFC/FP + KGSL/Display/CHG
 for ko in \
   oplus_devinfo_lcd.ko \
   frpc-adsprpc.ko \
+  qcom_rmtfs_uio.ko \
   qrtr-mhi.ko cape_wifi_ctrl.ko \
   oplus_bsp_tp_notify.ko oplus_bsp_tp_comon.ko oplus_bsp_tp_syna_comnon.ko oplus_bsp_tp_tcm_S3910.ko \
   oplus_bsp_sensor_feedback.ko oplus_sensor.ko ssc_interact.ko \
@@ -109,6 +110,17 @@ for ko in \
   wsa883x_dlkm.ko swr_dmic_dlkm.ko stub_dlkm.ko \
   tfa98xx-v6_dlkm.ko audio_extend_dlkm.ko machine_dlkm.ko; do
   add_mod "$ko" "${OOT_MAP[$ko]}"
+done
+
+# 3b. Copy 6x IPA/RMNET modules into /lib/modules/ (NOT into early modules.load; loaded by init.cape_618_modem.sh after MPSS boots)
+for ko in ipa_fmwk.ko gsim.ko ipam.ko ipanetm.ko rmnet_ctl.ko rmnet_core.ko; do
+  if [ -n "${OOT_MAP[$ko]:-}" ]; then
+    cp "${OOT_MAP[$ko]}" "$DLKM_MODS/$ko"
+    "$STRIP" --strip-debug "$DLKM_MODS/$ko"
+  else
+    echo "ERROR: missing IPA/RMNET module $ko" >&2
+    exit 1
+  fi
 done
 
 # 4. Copy author modules.options and generate depmod files
