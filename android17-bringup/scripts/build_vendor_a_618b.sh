@@ -334,6 +334,7 @@ EOF
 
 cat >> "$WORK/etc/selinux/vendor_file_contexts" << 'EOF'
 /vendor/bin/init\.cape_618_modem\.sh u:object_r:vendor_qti_init_shell_exec:s0
+/vendor/bin/init\.cape_618_p2p\.sh u:object_r:vendor_qti_init_shell_exec:s0
 EOF
 
 cat > "$WORK/bin/init.cape_618_modem.sh" << 'EOF'
@@ -397,6 +398,35 @@ chown 0:2000 "$WORK/bin/init.cape_618_modem.sh"
 chmod 0755 "$WORK/bin/init.cape_618_modem.sh"
 python3 -c "import os; os.setxattr('$WORK/bin/init.cape_618_modem.sh', 'security.selinux', b'u:object_r:vendor_qti_init_shell_exec:s0')"
 
+cat > "$WORK/bin/init.cape_618_p2p.sh" << 'EOF'
+#!/vendor/bin/sh
+export PATH=/vendor/bin:/system/bin:/system/xbin
+
+case "$(uname -r)" in
+  6.18*) ;;
+  *) exit 0 ;;
+esac
+
+# Pre-create p2p0 on ath11k before WifiP2pService / wpa_supplicant initializes (needed for OShare / Wi-Fi Direct)
+i=0
+while [ $i -lt 30 ]; do
+  if [ -d /sys/class/net/wlan0 ]; then
+    break
+  fi
+  sleep 1
+  i=$((i + 1))
+done
+
+if [ -d /sys/class/net/wlan0 ] && [ ! -d /sys/class/net/p2p0 ]; then
+  iw dev wlan0 interface add p2p0 type __p2pcl 2>/dev/kmsg || true
+  ip link set dev p2p0 address 02:03:7f:12:34:56 2>/dev/kmsg || true
+  echo "init.cape_618_p2p: created p2p0 on ath11k" > /dev/kmsg
+fi
+EOF
+chown 0:2000 "$WORK/bin/init.cape_618_p2p.sh"
+chmod 0755 "$WORK/bin/init.cape_618_p2p.sh"
+python3 -c "import os; os.setxattr('$WORK/bin/init.cape_618_p2p.sh', 'security.selinux', b'u:object_r:vendor_qti_init_shell_exec:s0')"
+
 cat > "$WORK/etc/init/init.cape_618.rc" << 'EOF'
 on early-boot
     wait /dev/dri/card0 15
@@ -404,6 +434,15 @@ on early-boot
 on boot
     chmod 0666 /sys/class/backlight/panel0-backlight/brightness
     chmod 0666 /sys/class/backlight/ae94000.dsi.0/bl_power
+    write /sys/class/kgsl/kgsl-3d0/default_pwrlevel 9
+    start vendor.cape_618_p2p
+
+service vendor.cape_618_p2p /vendor/bin/init.cape_618_p2p.sh
+    class late_start
+    user root
+    group root wifi net_admin net_raw
+    disabled
+    oneshot
 
 service vendor.cape_618_modem /vendor/bin/init.cape_618_modem.sh
     class late_start
@@ -425,6 +464,7 @@ on property:sys.boot_completed=1
     write /sys/devices/system/cpu/cpufreq/policy4/schedutil/rate_limit_us 500
     write /sys/devices/system/cpu/cpufreq/policy7/schedutil/rate_limit_us 500
     write /sys/class/kgsl/kgsl-3d0/bus_split 0
+    write /sys/class/kgsl/kgsl-3d0/default_pwrlevel 9
     stop time_daemon
     stop vendor.msm_irqbalance
     stop vendor.per_mgr

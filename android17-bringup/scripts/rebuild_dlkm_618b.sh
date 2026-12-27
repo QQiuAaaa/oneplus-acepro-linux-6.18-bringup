@@ -63,6 +63,7 @@ for ko in \
   frpc-adsprpc.ko \
   qcom_rmtfs_uio.ko \
   qcedev_dlkm.ko \
+  icc-bwmon.ko \
   qrtr-mhi.ko cape_wifi_ctrl.ko \
   oplus_bsp_tp_notify.ko oplus_bsp_tp_comon.ko oplus_bsp_tp_syna_comnon.ko oplus_bsp_tp_tcm_S3910.ko \
   oplus_bsp_sensor_feedback.ko oplus_sensor.ko ssc_interact.ko \

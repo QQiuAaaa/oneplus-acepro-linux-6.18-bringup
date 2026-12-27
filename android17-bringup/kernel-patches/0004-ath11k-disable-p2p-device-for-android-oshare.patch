@@ -1,0 +1,44 @@
+diff --git a/drivers/net/wireless/ath/ath11k/mac.c b/drivers/net/wireless/ath/ath11k/mac.c
+index f142c17aa..3ee6a25a8 100644
+--- a/drivers/net/wireless/ath/ath11k/mac.c
++++ b/drivers/net/wireless/ath/ath11k/mac.c
+@@ -10111,7 +10111,8 @@ static int ath11k_mac_setup_iface_combinations(struct ath11k *ar)
+ 	int n_limits, n_combos;
+ 	bool p2p;
+ 
+-	p2p = ab->hw_params.interface_modes & BIT(NL80211_IFTYPE_P2P_DEVICE);
++	p2p = ab->hw_params.interface_modes &
++	      (BIT(NL80211_IFTYPE_P2P_CLIENT) | BIT(NL80211_IFTYPE_P2P_GO));
+ 
+ 	if (ab->hw_params.support_dual_stations)
+ 		n_combos = 2;
+@@ -10122,10 +10123,7 @@ static int ath11k_mac_setup_iface_combinations(struct ath11k *ar)
+ 	if (!combinations)
+ 		return -ENOMEM;
+ 
+-	if (p2p)
+-		n_limits = 3;
+-	else
+-		n_limits = 2;
++	n_limits = 2;
+ 
+ 	limits = kcalloc(n_limits, sizeof(*limits), GFP_KERNEL);
+ 	if (!limits) {
+@@ -10168,8 +10166,6 @@ static int ath11k_mac_setup_iface_combinations(struct ath11k *ar)
+ 	if (p2p) {
+ 		limits[1].types |= BIT(NL80211_IFTYPE_P2P_CLIENT) |
+ 			BIT(NL80211_IFTYPE_P2P_GO);
+-		limits[2].max = 1;
+-		limits[2].types |= BIT(NL80211_IFTYPE_P2P_DEVICE);
+ 	}
+ 
+ 	ar->hw->wiphy->iface_combinations = combinations;
+@@ -10302,7 +10298,7 @@ static int __ath11k_mac_register(struct ath11k *ar)
+ 	ar->hw->wiphy->available_antennas_rx = cap->rx_chain_mask;
+ 	ar->hw->wiphy->available_antennas_tx = cap->tx_chain_mask;
+ 
+-	ar->hw->wiphy->interface_modes = ab->hw_params.interface_modes;
++	ar->hw->wiphy->interface_modes = ab->hw_params.interface_modes & ~BIT(NL80211_IFTYPE_P2P_DEVICE);
+ 
+ 	if (ab->hw_params.single_pdev_only && ar->supports_6ghz)
+ 		ieee80211_hw_set(ar->hw, SINGLE_SCAN_ON_ALL_BANDS);
