@@ -454,7 +454,42 @@ static const struct drm_panel_funcs oneplus_rm692e5_panel_funcs = {
 static struct backlight_device *g_primary_bl;
 static struct backlight_device *g_mirror_bl;
 static struct kobject *oplus_display_kobj;
+extern void msm_drm_register_seamless_rr_cb(int (*cb)(unsigned int refresh));
+
 static struct oneplus_rm692e5 *g_panel_ctx;
+
+static int oneplus_rm692e5_set_refresh_rate(unsigned int refresh)
+{
+	struct oneplus_rm692e5 *ctx = g_panel_ctx;
+	struct mipi_dsi_multi_context dsi_ctx;
+	unsigned long mode_flags;
+
+	if (!ctx || !ctx->dsi)
+		return -ENODEV;
+
+	mutex_lock(&ctx->bl_lock);
+	if (!ctx->panel_enabled) {
+		mutex_unlock(&ctx->bl_lock);
+		return 0;
+	}
+
+	dsi_ctx.dsi = ctx->dsi;
+	dsi_ctx.accum_err = 0;
+	mode_flags = ctx->dsi->mode_flags;
+	ctx->dsi->mode_flags |= MIPI_DSI_MODE_LPM;
+	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0xfe, 0x40);
+	if (refresh == 60)
+		mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0xbd, 0x00);
+	else if (refresh == 90)
+		mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0xbd, 0x06);
+	else
+		mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0xbd, 0x05);
+	mipi_dsi_dcs_write_seq_multi(&dsi_ctx, 0xfe, 0x00);
+	ctx->dsi->mode_flags = mode_flags;
+	mutex_unlock(&ctx->bl_lock);
+
+	return dsi_ctx.accum_err;
+}
 
 static u16 oneplus_rm692e5_brightness_to_dbv(u16 brightness)
 {
@@ -849,12 +884,15 @@ static int oneplus_rm692e5_probe(struct mipi_dsi_device *dsi)
 	}
 
 	oneplus_rm692e5_create_oplus_sysfs(ctx);
+	msm_drm_register_seamless_rr_cb(oneplus_rm692e5_set_refresh_rate);
 	return 0;
 }
 
 static void oneplus_rm692e5_remove(struct mipi_dsi_device *dsi)
 {
 	struct oneplus_rm692e5 *ctx = mipi_dsi_get_drvdata(dsi);
+
+	msm_drm_register_seamless_rr_cb(NULL);
 	int ret;
 
 	ret = mipi_dsi_detach(dsi);

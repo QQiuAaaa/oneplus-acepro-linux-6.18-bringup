@@ -25,7 +25,7 @@
 | **第三方 / 工程相机** | ✅ 正常 | `scripts/build_vendor_a_618b.sh` 原位修补 `camera.qcom.so` 全局 SWFD（直接集成进 `vendor_a`） |
 | **闪光灯 / 手电筒 (PM8350C)** | ✅ 正常 | `modules/leds-flash-6.18/` (`leds-qcom-flash.ko`) + `camera.ko` 4 档手电电流缩放 + DTB 4 通道 `led-sources` |
 | **触摸屏 (Synaptics S3910)** | ✅ 正常 | `modules/touchpanel-6.18/` (`oplus_bsp_tp_tcm_S3910.ko` 等 4 个模块) |
-| **显示合成 / UBWC 4.0 / 实时高斯模糊 / 120·90·60Hz / 亮度 (RM692E5)** | ✅ 正常 | 多平面 UBWC 4.0 `drm_hwcomposer` HWC3（补丁禁用 100ms `defer_backlight` 与 `bl_power=4`）+ `libgrallocutils.so` UBWC 补丁 + `0003-panel-rm692e5-brightness-lockscreen-fp-fix.patch`（`BACKLIGHT_SCALE_LINEAR` 1:1 线性背光、锁屏/桌面亮度一致、息屏无闪亮） |
+| **显示合成 / UBWC 4.0 / 实时高斯模糊 / 120·90·60Hz 无缝切换 / 亮度 (RM692E5)** | ✅ 正常 | 多平面 UBWC 4.0 `drm_hwcomposer` HWC3（补丁禁用 100ms `defer_backlight` 与 `bl_power=4`）+ `libgrallocutils.so` UBWC 补丁 + `0003-panel-rm692e5-brightness-lockscreen-fp-fix.patch`（`BACKLIGHT_SCALE_LINEAR` 1:1 线性背光、锁屏/桌面亮度一致、息屏无闪亮）+ `0005-msm-dpu-rm692e5-seamless-refresh-rate-switch.patch`（CMD 模式无缝切刷新率，零黑屏闪黑） |
 | **线性马达振感 (Haptics)** | ✅ 正常 | `modules/haptics-6.18/` (`qpnp-pbs.ko`, `qcom-hv-haptics.ko`) |
 | **TEE Keys (IFAA / Crypto / Widevine L1 / FIDO / FIDO2 / Rpmb / RKP)** | ✅ 正常 | `kernel-patches/0004-qseecom-smcinvoke-510-abi-and-listener-link.patch`（`qseecom` 5.10 带宽 IOCTL + `qseecom_process_listener_from_smcinvoke` 导出修复、`smcinvoke` 5.10 ABI 对齐）+ `modules/qcedev-smmu-6.18/`（`/dev/qce` SMMU 映射驱动，Widevine `securityLevel=L1`）+ 重新启用 `feature_enabler_client` |
 | **150W PPS 快充 & 通用充电热敏 (`oplus,common-charge`)** | ✅ 正常 | `scripts/patch_dtb_chg_comm.sh`（补入 5.10 `pm8350-hot-pocket-therm@146` 与 `oplus,common-charge` DTB 节点，双 `sc8571` + 150W `oplus_pps` 认证通过） |
@@ -46,6 +46,7 @@ android17-bringup/
 │   ├── 0002-panel-rm692e5-fp-fix-on-4c5808075.patch  # 合并上游 fix/fingerprint-20261223 后的指纹面板修复补丁
 │   ├── 0003-panel-rm692e5-brightness-lockscreen-fp-fix.patch  # 线性背光、锁屏/桌面亮度一致、45ms 防息屏闪亮与指纹修复补丁
 │   ├── 0004-qseecom-smcinvoke-510-abi-and-listener-link.patch # qseecom 5.10 IOCTL/符号导出 + smcinvoke 5.10 ABI 对齐
+│   ├── 0005-msm-dpu-rm692e5-seamless-refresh-rate-switch.patch # DPU CMD 模式 + RM692E5 无缝切刷新率（零闪黑）
 │   ├── include-soc-oplus-extra/                      # 新增的 OPLUS 兼容头文件
 │   └── cape_final_live.dts                           # 实机验证通过的完整 vendor_boot_a DTB 反编译源码 (含 IPA 节点修正)
 ├── modules/                                          # 16 套外置内核模块完整源码 (已剔除构建产物)

@@ -73,8 +73,8 @@ for ko in \
   leds-qcom-flash.ko \
   msm_video.ko \
   msm_kgsl.ko \
-  panel-oneplus-rm692e5.ko \
   msm.ko \
+  panel-oneplus-rm692e5.ko \
   oplus_chg.ko; do
   if [ -n "${OOT_MAP[$ko]:-}" ]; then
     add_mod "$ko" "${OOT_MAP[$ko]}"

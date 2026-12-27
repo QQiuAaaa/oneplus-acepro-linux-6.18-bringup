@@ -194,6 +194,16 @@
 
 ---
 
-## 21. 已知遗留问题
+## 21. DSI CMD 模式无缝切刷新率（消除 120 / 90 / 60 Hz 闪黑，`0005-msm-dpu-rm692e5-seamless-refresh-rate-switch.patch`）
+
+- **根因**：RM692E5 为 DSI CMD 模式面板且 120 / 90 / 60 Hz 共用固定 1.1Gbps 链路时钟（`rm692e5_fixed_link`），但 6.18 DRM 每次切换刷新率均触发完整 modeset（`disable()` 休眠 100ms → `unprepare()` 断电复位 → `prepare()` 重新初始化 + 28ms），导致约 350ms 闪黑。
+- **修复**：
+  - 在 `dpu_encoder_virt_atomic_check()` 中识别亮屏状态下纯刷新率切换（`is_cmd_mode` 且分辨率与 `vtotal` 不变），清除 `crtc_state->mode_changed` 并标记 `dpu_cstate->seamless_rr_changed`。
+  - 在 `dpu_kms_prepare_commit()` 中就地更新 `phys_enc->cached_mode`、DPU TearCheck `vsync_count`、`crtc->hwmode` 与 vblank 时间戳常量，并通过 `msm_drm_register_seamless_rr_cb()` 回调 `panel-oneplus-rm692e5.c` 按 5.10 DTBO 时序以 LP 模式发送 3 条短 DCS 指令（`0xfe 0x40` → `0xbd 0x05/0x06/0x00` → `0xfe 0x00`）。
+  - 实机连续切换 `60 → 90 → 120 → 60 → 120 Hz` 全部走无缝路径，零断电复位、零闪黑、零 underrun/timeout。
+
+---
+
+## 22. 已知遗留问题
 
 - **人脸解锁录入无响应**：`vendor.oplus.hardware.biometrics.face@1.0-service` 在系统启动阶段卡死在 `BiometricScheduler` 的 `FaceInternalCleanupClient(userId=999)`，尚未进入相机打开阶段，属于生物识别服务侧独立问题。
