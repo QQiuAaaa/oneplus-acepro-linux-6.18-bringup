@@ -174,6 +174,26 @@
 
 ---
 
-## 19. 已知遗留问题
+## 19. TEE Keys & Widevine L1 完整恢复 (`0004-qseecom-smcinvoke-510-abi-and-listener-link.patch` + `modules/qcedev-smmu-6.18/`)
+
+- **IFAA / Crypto / FIDO / FIDO2 Key (`qseecom_dlkm.ko`)**：
+  - 原厂 5.10 `cryptoeng_hidl` / TA 客户端调用 `QSEECom_set_bandwidth`（IOCTL `0x970b` / `0x970c`），6.18 `qseecom.c` 与 `qseecom_32bit_impl.c` 缺失这两个 case 导致返回 `-ENOTTY`。补齐后 IFAA / Crypto / FIDO / FIDO2 全部恢复 `成功`。
+- **SmcInvoke 5.10 ABI 对齐与 Listener 重入修复 (`smcinvoke_dlkm.ko` + `qseecom_dlkm.ko`)**：
+  - 反汇编 5.10 `smcinvoke_mod.ko` 确认 4 个 IOCTL 尺寸与结构体布局均不同于 6.18：`INVOKE_REQ` (`0xc0189801`, 24B)、`ACCEPT_REQ` (`0xc0309802`, 48B，其中 `txn_id` 在偏移 `4`、`cbobj_id` 在偏移 `12`、`argsize` 在偏移 `28`)、`SERVER_REQ` (`0xc0049803`, 4B)、`ACK_LOCAL_OBJ` (`0xc0049804`, 4B)。
+  - 6.18 `.config` 启用 `CONFIG_QSEECOM_COMPAT=m` 而非 `CONFIG_QSEECOM`，导致 `qseecom.c` 未导出 `qseecom_process_listener_from_smcinvoke`，反而让 `smcinvoke_kernel.c` 导出了恒返回 `-EOPNOTSUPP` 的空桩，触发 TZ Listener 11 锁死与 `Secure side is busy`。修复导出宏并关闭空桩后，`smcinvoke_dlkm.ko` 正常链接并依赖 `qseecom_dlkm.ko`。
+- **Widevine L1 `/dev/qce` SMMU 映射驱动 (`modules/qcedev-smmu-6.18/qcedev_dlkm.ko`)**：
+  - `libcpion.so` 需打开 `/dev/qce` 调用 `QCEDEV_IOCTL_MAP_BUF_REQ` (`0xc148870a`) 与 `QCEDEV_IOCTL_UNMAP_BUF_REQ` (`0xc044870b`) 为 `QCOM-OEMCrypto` 映射 4MB 暂存缓冲。新增轻量平台驱动绑定现有 `1dfa000.crypto`（`iommu_group/7`），并重新在 `vendor_a` 中启用 `feature_enabler_client`（加载 `featenabler` TA），冷启动验证 `WidevineL1 key = 成功`（`securityLevel=L1`，API 16.4 / TA 1.181）。
+- **关于 `DP HDCP V2 key`**：Ace Pro (`PGP110`) 为 USB 2.0 硬件无 DP Alt Mode，原厂 ODM `cryptoeng_hidl` 不支持 ColorOS 17 新增的 `cmd:63`，设置 `persist.sys.oplus.dp.hdcp.v2.support=0` 即可。
+
+---
+
+## 20. 150W PPS 快充与 `oplus,common-charge` DTB 补齐 (`scripts/patch_dtb_chg_comm.sh`)
+
+- 实测 150W 原装充电器已正常完成 `oplus_pps` 认证（`ui_power_show: 150000`）并驱动双 `sc8571` 电荷泵（亮屏 41%→50% 实测达 60W / `18.456V × 3.250A`）。
+- 从 5.10 `dtbo_a_bak.img` 提取 `pm8350-hot-pocket-therm@146`（VADC `adc@3100` 通道 `0x146`）与 `oplus,common-charge` 节点补入 6.18 DTB，冷启动验证 `/sys/bus/platform/drivers/oplus_chg_comm/oplus,common-charge` 正常绑定且 IIO 热敏读数正常（`~31.8°C`）。
+
+---
+
+## 21. 已知遗留问题
 
 - **人脸解锁录入无响应**：`vendor.oplus.hardware.biometrics.face@1.0-service` 在系统启动阶段卡死在 `BiometricScheduler` 的 `FaceInternalCleanupClient(userId=999)`，尚未进入相机打开阶段，属于生物识别服务侧独立问题。

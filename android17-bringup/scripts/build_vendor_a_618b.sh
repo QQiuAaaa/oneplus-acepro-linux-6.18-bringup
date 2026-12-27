@@ -425,7 +425,6 @@ on property:sys.boot_completed=1
     write /sys/devices/system/cpu/cpufreq/policy4/schedutil/rate_limit_us 500
     write /sys/devices/system/cpu/cpufreq/policy7/schedutil/rate_limit_us 500
     write /sys/class/kgsl/kgsl-3d0/bus_split 0
-    stop feature_enabler_client
     stop time_daemon
     stop vendor.msm_irqbalance
     stop vendor.per_mgr
@@ -464,7 +463,6 @@ python3 - << 'PY'
 import glob, re
 
 targets = {
-    'feature_enabler_client',
     'time_daemon',
     'vendor.msm_irqbalance',
     'vendor.per_mgr',
@@ -475,7 +473,6 @@ targets = {
 }
 
 rc_files = [
-    '/var/tmp/vendor_a_618b_work/etc/init/feature_enabler_client.rc',
     '/var/tmp/vendor_a_618b_work/etc/init/init.time_daemon.rc',
     '/var/tmp/vendor_a_618b_work/etc/init/vendor.display.color@1.0-service.rc',
     '/var/tmp/vendor_a_618b_work/etc/init/hw/init.qcom.rc',

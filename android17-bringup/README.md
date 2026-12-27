@@ -27,6 +27,8 @@
 | **触摸屏 (Synaptics S3910)** | ✅ 正常 | `modules/touchpanel-6.18/` (`oplus_bsp_tp_tcm_S3910.ko` 等 4 个模块) |
 | **显示合成 / UBWC 4.0 / 实时高斯模糊 / 120·90·60Hz / 亮度 (RM692E5)** | ✅ 正常 | 多平面 UBWC 4.0 `drm_hwcomposer` HWC3（补丁禁用 100ms `defer_backlight` 与 `bl_power=4`）+ `libgrallocutils.so` UBWC 补丁 + `0003-panel-rm692e5-brightness-lockscreen-fp-fix.patch`（`BACKLIGHT_SCALE_LINEAR` 1:1 线性背光、锁屏/桌面亮度一致、息屏无闪亮） |
 | **线性马达振感 (Haptics)** | ✅ 正常 | `modules/haptics-6.18/` (`qpnp-pbs.ko`, `qcom-hv-haptics.ko`) |
+| **TEE Keys (IFAA / Crypto / Widevine L1 / FIDO / FIDO2 / Rpmb / RKP)** | ✅ 正常 | `kernel-patches/0004-qseecom-smcinvoke-510-abi-and-listener-link.patch`（`qseecom` 5.10 带宽 IOCTL + `qseecom_process_listener_from_smcinvoke` 导出修复、`smcinvoke` 5.10 ABI 对齐）+ `modules/qcedev-smmu-6.18/`（`/dev/qce` SMMU 映射驱动，Widevine `securityLevel=L1`）+ 重新启用 `feature_enabler_client` |
+| **150W PPS 快充 & 通用充电热敏 (`oplus,common-charge`)** | ✅ 正常 | `scripts/patch_dtb_chg_comm.sh`（补入 5.10 `pm8350-hot-pocket-therm@146` 与 `oplus,common-charge` DTB 节点，双 `sc8571` + 150W `oplus_pps` 认证通过） |
 | **开机存储挂载 / 系统 WebView** | ✅ 正常 | 开机即时挂载；如遇系统 WebView 白屏（`WebViewChromiumFactoryProviderForT` `ClassNotFoundException`），执行 `cmd package compile --reset com.google.android.webview` 并重启即可修复损坏的 `.vdex` |
 | **人脸解锁录入** | ⚠️ 已知问题 | `vendor.oplus.hardware.biometrics.face@1.0-service` 开机卡在 `FaceInternalCleanupClient(userId=999)`（与相机驱动无关） |
 
@@ -43,9 +45,11 @@ android17-bringup/
 │   ├── 0001-android17-6.18-cape-bringup.patch        # 内核树完整 diff (camcc / panel / dts / oplus 头文件)
 │   ├── 0002-panel-rm692e5-fp-fix-on-4c5808075.patch  # 合并上游 fix/fingerprint-20261223 后的指纹面板修复补丁
 │   ├── 0003-panel-rm692e5-brightness-lockscreen-fp-fix.patch  # 线性背光、锁屏/桌面亮度一致、45ms 防息屏闪亮与指纹修复补丁
+│   ├── 0004-qseecom-smcinvoke-510-abi-and-listener-link.patch # qseecom 5.10 IOCTL/符号导出 + smcinvoke 5.10 ABI 对齐
 │   ├── include-soc-oplus-extra/                      # 新增的 OPLUS 兼容头文件
 │   └── cape_final_live.dts                           # 实机验证通过的完整 vendor_boot_a DTB 反编译源码 (含 IPA 节点修正)
-├── modules/                                          # 15 套外置内核模块完整源码 (已剔除构建产物)
+├── modules/                                          # 16 套外置内核模块完整源码 (已剔除构建产物)
+│   ├── qcedev-smmu-6.18/                             # /dev/qce SMMU DMA-BUF 映射驱动 (qcedev_dlkm.ko, Widevine L1)
 │   ├── rmtfs-uio-6.18/                               # 基带 RMTFS UIO 驱动 (qcom_rmtfs_uio.ko)
 │   ├── dataipa-6.18/                                 # 高通 IPA/GSI 驱动 (ipa_fmwk / gsim / ipam / ipanetm)
 │   ├── datarmnet-6.18/                               # 高通 RMNET 驱动 (rmnet_ctl / rmnet_core)
